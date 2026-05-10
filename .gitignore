@@ -1,0 +1,12 @@
+### macOS
+# Finder metadata
+.DS_Store
+._*
+
+### Node
+# Dependencies
+node_modules/
+dist/
+
+### Generated ESP32 headers
+headers/
