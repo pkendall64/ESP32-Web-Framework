@@ -251,6 +251,41 @@ body.hide-sidedrawer #footer {
 }
 
 /*==========================*/
+.autocomplete {
+    position: relative;
+    /*display: inline-block;*/ /*PAK check auto complete*/
+}
+
+.autocomplete-items {
+    position: absolute;
+    border: 1px solid #d4d4d4;
+    border-bottom: none;
+    border-top: none;
+    z-index: 99;
+    /*position the autocomplete items to be the same width as the container:*/
+    top: 100%;
+    left: 0;
+    right: 0;
+}
+
+.autocomplete-items div {
+    padding: 5px;
+    cursor: pointer;
+    background-color: #fff;
+    border-bottom: 1px solid #d4d4d4;
+}
+
+/*when hovering an item:*/
+.autocomplete-items div:hover {
+    background-color: #e9e9e9;
+}
+
+/*when navigating through the items using the arrow keys:*/
+.autocomplete-active {
+    background-color: DodgerBlue !important;
+    color: #ffffff;
+}
+/*==========================*/
 
 /* On touch/coarse devices below 64em, force the mobile hamburger to show */
 @media (max-width: 63.99em) and (hover: none), (max-width: 63.99em) and (pointer: coarse) {

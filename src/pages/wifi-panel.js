@@ -2,27 +2,20 @@ import {html, LitElement} from "lit"
 import {customElement, query, state} from "lit/decorators.js"
 import {elrsState} from "../utils/state.js"
 import {postWithFeedback} from "../utils/feedback.js"
-import {autocomplete} from "../utils/autocomplete.js"
+import "../components/autocomplete.js"
 
 @customElement('wifi-panel')
 class WifiPanel extends LitElement {
-
-    @query('#sethome') accessor form
-    @query('[name="network"]') accessor network
-    @query('[name="password"]') accessor password
-
     @state() accessor selectedValue = '0'
     @state() accessor showLoader = true
     @state() accessor wifiOnInterval
     @state() accessor wifiSsid = ''
     @state() accessor wifiPassword = ''
     @state() accessor passwordVisible = false
-
-    running = false
+    @query('#sethome') accessor form
 
     constructor() {
         super()
-        this._getNetworks = this._getNetworks.bind(this)
     }
 
     createRenderRoot() {
@@ -36,15 +29,6 @@ class WifiPanel extends LitElement {
         if (value === '') return undefined
         const parsed = Number.parseInt(value, 10)
         return Number.isNaN(parsed) ? undefined : parsed
-    }
-
-    disconnectedCallback() {
-        this.running = false
-    }
-
-    updated(_) {
-        if (!this.running) this._getNetworks()
-        this.running = true
     }
 
     _togglePasswordVisibility() {
@@ -91,14 +75,14 @@ class WifiPanel extends LitElement {
                         </div>
                     </div>
                     <div id="credentials" ?hidden="${this.selectedValue === '2' || this.selectedValue === '3'}">
-                        <div class="autocomplete mui-textfield" style="position:relative;">
-                            <div style="display: ${this.showLoader ? 'block' : 'none'};" class="loader"></div>
-                            <input id="ssid" name="network" type="text" placeholder="SSID" autocomplete="off"
+                        <field-autocomplete 
+                                name="network"
                                 .value="${this.wifiSsid}"
-                                @input="${(e) => this.wifiSsid = e.target.value}"
-                            />
-                            <label for="ssid">WiFi SSID</label>
-                        </div>
+                                @value-changed="${(e) => this.wifiSsid = e.target.value}"
+                                placeholder="SSID"
+                                label="WiFi SSID"
+                                .options="${this._getNetworks}">
+                        </field-autocomplete>
                         <div class="mui-textfield">
                             <input id="pwd" size='64' name='password' type=${this.passwordVisible ? 'text' : 'password'}
                                 .value="${this.wifiPassword}"
@@ -180,26 +164,19 @@ class WifiPanel extends LitElement {
         }
     }
 
-    _getNetworks() {
-        const self = this
+    _getNetworks(complete) {
         const xmlhttp = new XMLHttpRequest()
         xmlhttp.onload = function () {
-            if (self.running) {
-                if (this.status === 204) {
-                    setTimeout(self._getNetworks, 2000)
-                } else {
-                    const data = JSON.parse(this.responseText)
-                    if (data.length > 0) {
-                        self.showLoader = false
-                        autocomplete(self.network, data)
-                    }
-                }
+            if (this.status === 200) {
+                const data = JSON.parse(this.responseText)
+                complete(data)
+            }
+            else {
+                complete(null)
             }
         }
         xmlhttp.onerror = function () {
-            if (self.running) {
-                setTimeout(self._getNetworks, 2000)
-            }
+            complete(null)
         }
         xmlhttp.open('GET', 'networks.json', true)
         xmlhttp.send()

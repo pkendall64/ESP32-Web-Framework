@@ -24,46 +24,6 @@
 	margin-bottom: 8px;
 }
 
-/*==========================*/
-
-/* Autocomplete */
-
-.autocomplete {
-	position: relative;
-	/*display: inline-block;*/ /*PAK check auto complete*/
-}
-
-.autocomplete-items {
-	position: absolute;
-	border: 1px solid #d4d4d4;
-	border-bottom: none;
-	border-top: none;
-	z-index: 99;
-	/*position the autocomplete items to be the same width as the container:*/
-	top: 100%;
-	left: 0;
-	right: 0;
-}
-
-.autocomplete-items div {
-	padding: 5px;
-	cursor: pointer;
-	background-color: #fff;
-	border-bottom: 1px solid #d4d4d4;
-}
-
-/*when hovering an item:*/
-.autocomplete-items div:hover {
-	background-color: #e9e9e9;
-}
-
-/*when navigating through the items using the arrow keys:*/
-.autocomplete-active {
-	background-color: DodgerBlue !important;
-	color: #ffffff;
-}
-
-
 /* Alert box design by Igor Ferrão de Souza: https://www.linkedin.com/in/igor-ferr%C3%A3o-de-souza-4122407b/ */
 
 .alert-wrapper {
