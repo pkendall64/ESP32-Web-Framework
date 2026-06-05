@@ -1,3 +1,4 @@
+import {html, render} from 'lit'
 import {overlay} from './overlay.js'
 
 function scopeLoadingOverlay(overlayEl) {
@@ -19,16 +20,54 @@ function scopeLoadingOverlay(overlayEl) {
 }
 
 export async function showLoadingOverlay(message) {
-  const wrapper = document.createElement('div')
-  wrapper.className = 'elrs-loading-overlay'
-  wrapper.innerHTML = `
-    <div class="elrs-loading-panel">
-      <div class="loader elrs-loading-spinner"></div>
-      <span class="elrs-loading-message">${message}</span>
+  const overlayEl = overlay('on', {keyboard: false, static: true})
+  render(html`
+    <style>
+      .loading-overlay {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        width: 100%;
+        padding: 24px;
+        pointer-events: none;
+      }
+
+      .loading-panel {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 18px;
+        background: rgba(255, 255, 255, 0.88);
+        border-radius: 8px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        color: #555;
+      }
+
+      .loading-spinner {
+        position: static;
+        right: auto;
+        flex: 0 0 28px;
+        background-color: transparent;
+      }
+
+      .loading-message {
+        font-weight: 600;
+      }
+
+      #mui-overlay.loading-active {
+        background-color: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(1px);
+      }
+    </style>
+    <div class="loading-overlay">
+      <div class="loading-panel">
+        <div class="loader loading-spinner"></div>
+        <span class="loading-message">${message}</span>
+      </div>
     </div>
-  `
-  const overlayEl = overlay('on', {keyboard: false, static: true}, wrapper)
-  overlayEl?.classList.add('elrs-loading-active')
+  `, overlayEl)
+  overlayEl?.classList.add('loading-active')
   // scopeLoadingOverlay(overlayEl)
   await new Promise(requestAnimationFrame)
 }

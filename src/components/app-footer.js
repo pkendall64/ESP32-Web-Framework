@@ -1,16 +1,23 @@
 import {html, LitElement} from 'lit'
 import {customElement} from "lit/decorators.js";
 
-@customElement('elrs-footer')
-export class ElrsFooter extends LitElement {
+@customElement('app-footer')
+export class AppFooter extends LitElement {
     createRenderRoot() {
         return this
     }
 
     render() {
         return html`
-            <footer id="footer" class="elrs-header">
-                <div class="elrs-footer-links">
+            <style>
+                .footer-links {
+                    align-items: center;
+                    display: flex;
+                    justify-content: space-around;
+                }
+            </style>
+            <footer id="footer" class="app-header">
+                <div class="footer-links">
                     <a href="https://github.com/ExpressLRS/ExpressLRS">
                         <svg width="24" xmlns="http://www.w3.org/2000/svg" aria-label="GitHub" viewBox="0 0 512 512">
                             <rect width="512" height="512" rx="15%" fill="#181717"/>

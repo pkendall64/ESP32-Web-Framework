@@ -10,8 +10,11 @@ body {
 html,
 body,
 input,
+select,
 textarea,
 button {
+    color: #666;
+    line-height: 1.65em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.004);
@@ -213,6 +216,41 @@ body.hide-sidedrawer #footer {
     opacity: 0;
     transform: translateY(6px);
 }
+
+/*==========================*/
+/* Loader spinner */
+
+@keyframes loader-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.loader {
+    position: absolute;
+    right: 0;
+    width: 28px;
+    height: 28px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 3px solid rgba(70, 134, 160, 0.18);
+    border-top-color: #4361c2;
+    border-right-color: #4fa49a;
+    animation: loader-spin 0.8s linear infinite;
+}
+
+.loader::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    border-bottom-color: #9dc66b;
+    opacity: 0.95;
+}
+
+/*==========================*/
 
 /* On touch/coarse devices below 64em, force the mobile hamburger to show */
 @media (max-width: 63.99em) and (hover: none), (max-width: 63.99em) and (pointer: coarse) {
