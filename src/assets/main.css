@@ -25,16 +25,35 @@ button {
  */
 #header {
     position: fixed;
-    top: 0;
     right: 0;
     left: 0;
     z-index: 2;
     transition: left 0.2s;
+    align-items: center;
+    display: flex;
+    padding-left: 16px;
 }
 
 :root {
     --drawer-width: 250px;
     --footer-height: 36px;
+}
+
+.app-header-meta {
+    padding-left: 15px;
+}
+
+.product-branding {
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+.badge {
+    color: white;
+    padding: 4px 8px;
+    font-weight: bold;
+    text-align: center;
+    border-radius: 5px;
 }
 
 #sidedrawer {

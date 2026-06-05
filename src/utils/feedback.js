@@ -1,24 +1,6 @@
 import {html, render} from 'lit'
 import {overlay} from './overlay.js'
 
-function scopeLoadingOverlay(overlayEl) {
-  const contentWrapper = document.getElementById('content-wrapper')
-  if (!overlayEl || !contentWrapper) return
-  const rect = contentWrapper.getBoundingClientRect()
-  const footer = document.getElementById('footer')
-  const footerTop = footer ? footer.getBoundingClientRect().top : window.innerHeight
-  const top = Math.max(rect.top, 0)
-  const left = Math.max(rect.left, 0)
-  const right = Math.min(rect.right, window.innerWidth)
-  const bottom = Math.min(rect.bottom, footerTop)
-  overlayEl.style.top = `${top}px`
-  overlayEl.style.left = `${left}px`
-  overlayEl.style.width = `${Math.max(0, right - left)}px`
-  overlayEl.style.height = `${Math.max(0, bottom - top)}px`
-  overlayEl.style.right = 'auto'
-  overlayEl.style.bottom = 'auto'
-}
-
 export async function showLoadingOverlay(message) {
   const overlayEl = overlay('on', {keyboard: false, static: true})
   render(html`
@@ -68,7 +50,6 @@ export async function showLoadingOverlay(message) {
     </div>
   `, overlayEl)
   overlayEl?.classList.add('loading-active')
-  // scopeLoadingOverlay(overlayEl)
   await new Promise(requestAnimationFrame)
 }
 

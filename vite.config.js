@@ -62,12 +62,11 @@ export default defineConfig(({ command, mode }) => {
           chunkFileNames: 'assets/[name]-[hash].js',
           manualChunks(id) {
             const p = id.split('\\').join('/')
-            if (
-              (p.includes('/src/utils/') && !p.endsWith('/hardware-schema.js')) ||
-              p.includes('/src/components/')
-            ) {
+            if (p.includes('/src/utils/') || p.includes('/src/components/')) {
               return 'utils'
             }
+            if (id.includes('.css'))
+              return 'app'
             return undefined
           },
         },

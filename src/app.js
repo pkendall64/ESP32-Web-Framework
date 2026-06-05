@@ -5,8 +5,8 @@ import {initMuiSelect} from './utils/select.js'
 import {elrsState, formatBand} from './utils/state.js'
 import {hideLoadingOverlay, loadJSON, showConfirm, showLoadingOverlay} from "./utils/feedback.js"
 import {overlay} from './utils/overlay.js'
-import './components/app-footer.js'
-import './page-groups/side-menu.js'
+import './components/ewf-footer.js'
+import './components/side-menu.js'
 
 @customElement('elrs-app')
 export class App extends LitElement {
@@ -52,19 +52,15 @@ export class App extends LitElement {
                 <div class="mui-divider"></div>
                 <side-menu></side-menu>
             </div>
-            <header id="header" class="app-header">
-                <div class="mui--appbar-height app-header-bar">
-                    <div class="app-header-menu">
-                        <a class="mui--align-middle sidedrawer-toggle mui--visible-xs-inline-block mui--visible-sm-inline-block js-show-sidedrawer"
-                           @click="${this.showSidedrawer}">${this.menuIcon}</a>
-                        <a class="mui--align-middle sidedrawer-toggle mui--hidden-xs mui--hidden-sm js-hide-sidedrawer"
-                           @click="${this.hideSidedrawer}">${this.menuIcon}</a>
-                    </div>
-                    <div class="app-header-meta">
-                        <div id="product_name">${elrsState.settings?.product_name}</div>
-                        <div>
-                            <b>Firmware Rev. </b>${elrsState.settings?.version} ${formatBand()}
-                        </div>
+            <header id="header" class="app-header mui--appbar-height">
+                <a class="mui--align-middle sidedrawer-toggle mui--visible-xs-inline-block mui--visible-sm-inline-block js-show-sidedrawer"
+                   @click="${this.showSidedrawer}">${this.menuIcon}</a>
+                <a class="mui--align-middle sidedrawer-toggle mui--hidden-xs mui--hidden-sm js-hide-sidedrawer"
+                   @click="${this.hideSidedrawer}">${this.menuIcon}</a>
+                <div class="app-header-meta">
+                    <div id="product_name">${elrsState.settings?.product_name}</div>
+                    <div>
+                        <b>Firmware Rev. </b>${elrsState.settings?.version} ${formatBand()}
                     </div>
                 </div>
             </header>
@@ -72,7 +68,7 @@ export class App extends LitElement {
                 <div class="mui--appbar-height"></div>
                 <div id="main" class="mui-container-fluid">${this.sideMenuEl?.showPanel(this.currentRoute)}</div>
             </div>
-            <app-footer></app-footer>
+            <ewf-footer></ewf-footer>
         `
     }
 

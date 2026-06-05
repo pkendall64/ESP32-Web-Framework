@@ -1,8 +1,8 @@
 import {html, LitElement} from 'lit'
 import {customElement} from "lit/decorators.js";
 
-@customElement('app-footer')
-export class AppFooter extends LitElement {
+@customElement('ewf-footer')
+export class EwfFooter extends LitElement {
     createRenderRoot() {
         return this
     }

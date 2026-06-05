@@ -1,12 +1,15 @@
 import {html, LitElement} from "lit"
 import {customElement} from "lit/decorators.js"
 import {elrsState, saveConfig} from "../utils/state.js"
-import {_} from "../utils/libs.js"
 import {postWithFeedback} from "../utils/feedback.js"
 
 export const PWM_MODE_SERIAL = 10
 export const PWM_MODE_SERIAL2RX = 14
 export const PWM_MODE_SERIAL2TX = 15
+
+function _(el) {
+    return document.getElementById(el)
+}
 
 @customElement('connections-panel')
 class ConnectionsPanel extends LitElement {
@@ -147,7 +150,7 @@ class ConnectionsPanel extends LitElement {
         `
     }
 
-    firstUpdated() {
+    firstUpdated(_) {
         elrsState.config.pwm.forEach((item, index) => {
             const modeField = _(`pwm_${index}_mode`)
             this._pinModeChange(modeField, index)

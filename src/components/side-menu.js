@@ -2,7 +2,7 @@ import {html, LitElement} from "lit"
 import {customElement, query} from "lit/decorators.js"
 
 import {hideLoadingOverlay, showLoadingOverlay} from "../utils/feedback.js";
-import {APP_MENU} from "../app-menu.js";
+import {APP_MENU} from "../app-menu/app-menu.js";
 
 @customElement('side-menu')
 class SideMenu extends LitElement {
@@ -64,7 +64,7 @@ class SideMenu extends LitElement {
         const group = this._getMenuEntry(route, APP_MENU).group
         if (group && !this.loaded.find(x => x.value === group)) {
             return showLoadingOverlay('Loading...')
-                .then(() => import((`../page-groups/${group}-imports.js`)))
+                .then(() => import((`../app-menu/${group}-imports.js`)))
                 .finally(() => {
                     hideLoadingOverlay()
                     this.loaded.push(group)

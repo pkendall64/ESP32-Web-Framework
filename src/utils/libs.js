@@ -2,10 +2,6 @@
 
 import {html} from "lit"
 
-export function _(el) {
-    return document.getElementById(el)
-}
-
 export function _renderOptions(options, selected) {
     return options.map(
         (label, index) => html`

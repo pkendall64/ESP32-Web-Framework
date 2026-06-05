@@ -1,6 +1,6 @@
-import "./pages/info-panel.js"
+import "../pages/info-panel.js"
 import {html} from "lit";
-import {elrsState} from "./utils/state.js";
+import {elrsState} from "../utils/state.js";
 
 export const APP_MENU = {
     General: {
