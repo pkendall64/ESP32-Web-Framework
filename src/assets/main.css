@@ -1,6 +1,3 @@
-/**
- * Body CSS
- */
 html,
 body {
     height: 100%;
@@ -20,20 +17,19 @@ button {
     text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.004);
 }
 
-/**
- * Layout CSS
- */
-#header {
+:root {
+    --drawer-width: 250px;
+    --footer-height: 36px;
+}
+
+#header, footer {
     position: fixed;
     right: 0;
     left: 0;
     z-index: 2;
     transition: left 0.2s;
-}
-
-:root {
-    --drawer-width: 250px;
-    --footer-height: 36px;
+    color: white;
+    background-image: linear-gradient(45deg, #9dc66b 5%, #4fa49a 30%, #4361c2);
 }
 
 .app-header-meta {

@@ -6,7 +6,7 @@ import { EwfElement } from './ewf-element.js'
 export class Header extends EwfElement {
 
     static styles = css`
-        .app-header {
+        header {
             align-items: center;
             display: flex;
             padding-left: 16px;
@@ -21,7 +21,7 @@ export class Header extends EwfElement {
 
     render() {
         return html`
-            <header class="app-header mui--appbar-height">
+            <header class="mui--appbar-height">
                 <a class="mui--align-middle sidedrawer-toggle mui--visible-xs-inline-block mui--visible-sm-inline-block js-show-sidedrawer"
                    @click="${() => this.showSidedrawer(true)}">${this.menuIcon}</a>
                 <a class="mui--align-middle sidedrawer-toggle mui--hidden-xs mui--hidden-sm js-hide-sidedrawer"

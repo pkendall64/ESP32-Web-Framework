@@ -11,8 +11,6 @@ export class Footer extends EwfElement {
             height: var(--footer-height);
             margin-left: 0;
             transition: margin-left 0.2s;
-            background-color: #0288D1;
-            color: #fff;
             padding: 6px;
             position: fixed;
             width: 100%;
@@ -40,7 +38,7 @@ export class Footer extends EwfElement {
 
     render() {
         return html`
-            <footer id="footer" class="app-header">
+            <footer>
                 <div class="footer-links">
                     <a href="https://github.com/ExpressLRS/ExpressLRS">
                         <svg width="24" xmlns="http://www.w3.org/2000/svg" aria-label="GitHub" viewBox="0 0 512 512">
