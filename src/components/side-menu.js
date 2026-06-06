@@ -15,28 +15,16 @@ class SideMenu extends EwfElement {
     static styles = css`
         ul {
             list-style: none;
-        }
-
-        > ul {
             padding-left: 0;
-        }
-
-        > ul > li:first-child {
-            padding-top: 15px;
         }
 
         strong {
             display: block;
             padding: 15px 22px;
-            cursor: pointer;
-        }
-
-        strong:hover {
-            background-color: #E0E0E0;
         }
 
         strong + ul > li {
-            padding: 0;
+            padding-left: 32px;
         }
 
         a {
@@ -62,18 +50,15 @@ class SideMenu extends EwfElement {
             top: 50%;
             right: 0;
             transform: translateY(-50%);
-            width: 0;
-            height: 0;
             border-style: solid;
             border-width: 12px 12px 12px 0;
             border-color: transparent #2196F3 transparent transparent;
-            z-index: 1;
         }
     `
 
     render() {
         return html`
-            <ul style="padding: 0">
+            <ul>
                 ${this._generateMenu()}
             </ul>
         `
@@ -94,8 +79,6 @@ class SideMenu extends EwfElement {
 
     _generateMenuItem(item) {
         return Object.entries(item).map(x => {
-            console.log(x[0], x[1].enabled)
-            if (x[1].enabled !== undefined) console.log(x[1].enabled())
             if (x[1].enabled === undefined || x[1]?.enabled()) {
                 return html`
                     <li>

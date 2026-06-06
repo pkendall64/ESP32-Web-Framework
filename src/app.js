@@ -15,7 +15,8 @@ export class App extends LitElement {
 
     @query("#main") accessor mainEl
     @query("side-menu") accessor sideMenuEl
-    @query("#sidedrawer") accessor sideDrawerEl
+
+    sideDrawerEl = null
 
     // Runtime references and UI constants
     removeRippleListeners = null
@@ -70,6 +71,8 @@ export class App extends LitElement {
         this.removeRippleListeners = initRipple()
         this.removeSelectListeners = initMuiSelect()
         window.addEventListener('hashchange', this.renderRoute)
+
+        this.sideDrawerEl = this.querySelector('#sidedrawer')
 
         // Initial load sequence
         this.initializeApp()
@@ -136,14 +139,17 @@ export class App extends LitElement {
     }
 
     teardownSidedrawer() {
+        if (!this.sideDrawerEl) {
+            this.sideDrawerEl = this.querySelector('#sidedrawer')
+        }
         if (this.sideDrawerEl && !this.contains(this.sideDrawerEl)) {
-            this.appendChild(this.sideDrawerEl)
+            this.insertBefore(this.sideDrawerEl, this.firstElementChild || null)
         }
         this.sideDrawerEl?.classList.remove('active')
     }
 
     setActiveMenu(route) {
-        this.sideMenuEl.setActiveMenu(route)
+        this.sideMenuEl?.setActiveMenu(route)
     }
 
     // Transition/animation timing helpers
