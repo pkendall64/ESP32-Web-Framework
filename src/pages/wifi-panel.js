@@ -75,14 +75,14 @@ class WifiPanel extends LitElement {
                         </div>
                     </div>
                     <div id="credentials" ?hidden="${this.selectedValue === '2' || this.selectedValue === '3'}">
-                        <field-autocomplete 
+                        <ewf-autocomplete 
                                 name="network"
                                 .value="${this.wifiSsid}"
                                 @value-changed="${(e) => this.wifiSsid = e.target.value}"
                                 placeholder="SSID"
                                 label="WiFi SSID"
                                 .options="${this._getNetworks}">
-                        </field-autocomplete>
+                        </ewf-autocomplete>
                         <div class="mui-textfield">
                             <input id="pwd" size='64' name='password' type=${this.passwordVisible ? 'text' : 'password'}
                                 .value="${this.wifiPassword}"

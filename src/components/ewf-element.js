@@ -1,6 +1,6 @@
 import { LitElement } from 'lit'
 
-import appCssUrl from '../assets/app.css?url'
+import appCssUrl from '../assets/all.css?url'
 
 const SHARED_APP_CSS_ATTR = 'data-ewf-shared-app-css'
 

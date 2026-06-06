@@ -1,18 +1,52 @@
-import {html, LitElement} from 'lit';
-import {customElement, property} from "lit/decorators.js";
+import {css, html} from 'lit'
+import { customElement, property } from 'lit/decorators.js'
+import { EwfElement } from './ewf-element.js'
 
 @customElement('file-drop')
-export class FileDrop extends LitElement {
-    @property()
-    accessor label
+export class FileDrop extends EwfElement {
+    @property() accessor label
+
+    static styles = css`
+        .upload > label > input {
+            clip: rect(0 0 0 0);
+            clip-path: inset(50%);
+            height: 1px;
+            overflow: hidden;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            white-space: nowrap;
+            width: 1px;
+        }
+
+        .upload > label {
+            cursor: pointer;
+            padding: 10px 16px 10px 16px;
+        }
+
+        .drop-zone {
+            font-weight: bold;
+            text-align: center;
+            padding: 1em 0;
+            margin: 1em 0;
+            color: #555;
+            border: 2px dashed #555;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .drop-zone.dragover {
+            color: #f00;
+            border-color: #f00;
+            border-style: solid;
+            box-shadow: inset 0 3px 4px #888;
+        }
+    `
 
     constructor() {
         super();
         this._projectedHTML = '';
-    }
-
-    createRenderRoot() {
-        return this;
     }
 
     connectedCallback() {
@@ -27,47 +61,6 @@ export class FileDrop extends LitElement {
 
     render() {
         return html`
-            <style>
-                .upload > label > input {
-                    clip: rect(0 0 0 0);
-                    clip-path: inset(50%);
-                    height: 1px;
-                    overflow: hidden;
-                    position: absolute;
-                    bottom: 0;
-                    left: 0;
-                    white-space: nowrap;
-                    width: 1px;
-                }
-
-                .upload > label {
-                    cursor: pointer;
-                    padding: 10px 16px 10px 16px;
-                }
-
-                .upload {
-                    padding: 0;
-                }
-                
-                .drop-zone {
-                    font-weight: bold;
-                    text-align: center;
-                    padding: 1em 0;
-                    margin: 1em 0;
-                    color: #555;
-                    border: 2px dashed #555;
-                    border-radius: 7px;
-                    cursor: pointer;
-                    transition: all 0.2s ease-in-out;
-                }
-
-                .drop-zone.dragover {
-                    color: #f00;
-                    border-color: #f00;
-                    border-style: solid;
-                    box-shadow: inset 0 3px 4px #888;
-                }
-            </style>
             <button class="mui-btn mui-btn--small mui-btn--primary upload">
                 <label>
                     ${this.label}

@@ -5,8 +5,8 @@ import {initMuiSelect} from './utils/select.js'
 import {elrsState, formatBand} from './utils/state.js'
 import {hideLoadingOverlay, loadJSON, showConfirm, showLoadingOverlay} from "./utils/feedback.js"
 import {overlay} from './utils/overlay.js'
-import './components/ewf-header.js'
-import './components/ewf-footer.js'
+import './components/header.js'
+import './components/footer.js'
 import './components/side-menu.js'
 
 @customElement('elrs-app')
@@ -143,13 +143,7 @@ export class App extends LitElement {
     }
 
     setActiveMenu(route) {
-        if (this.sideDrawerEl) {
-            const links = this.sideDrawerEl.querySelectorAll('a[href^="#"]')
-            links.forEach(a => a.classList.remove('active'))
-        }
-        const id = 'menu-' +route
-        const el = id ? (this.querySelector(`#${id}`) || document.getElementById(id)) : null
-        if (el) el.classList.add('active')
+        this.sideMenuEl.setActiveMenu(route)
     }
 
     // Transition/animation timing helpers

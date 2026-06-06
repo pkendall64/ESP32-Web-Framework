@@ -3,7 +3,7 @@ import { customElement } from 'lit/decorators.js'
 import { EwfElement } from './ewf-element.js'
 
 @customElement('ewf-header')
-export class EwfHeader extends EwfElement {
+export class Header extends EwfElement {
 
     static styles = css`
         .app-header {

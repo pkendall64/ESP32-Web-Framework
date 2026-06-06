@@ -1,21 +1,45 @@
-import {html, LitElement} from 'lit'
-import {customElement} from "lit/decorators.js";
+import {css, html} from 'lit'
+import { customElement } from 'lit/decorators.js'
+import { EwfElement } from './ewf-element.js'
 
 @customElement('ewf-footer')
-export class EwfFooter extends LitElement {
-    createRenderRoot() {
-        return this
-    }
+export class Footer extends EwfElement {
+
+    static styles = css`
+        footer {
+            box-sizing: border-box;
+            height: var(--footer-height);
+            margin-left: 0;
+            transition: margin-left 0.2s;
+            background-color: #0288D1;
+            color: #fff;
+            padding: 6px;
+            position: fixed;
+            width: 100%;
+            top: calc(100% - var(--footer-height));
+        }
+
+        @media (min-width: 48em) and (hover: hover) and (pointer: fine) {
+            footer {
+                margin-left: var(--drawer-width);
+                width: calc(100% - var(--drawer-width));
+            }
+        }
+
+        :host-context(body.hide-sidedrawer) #footer {
+            margin-left: 0;
+            width: 100%;
+        }
+
+        .footer-links {
+            align-items: center;
+            display: flex;
+            justify-content: space-around;
+        }
+    `
 
     render() {
         return html`
-            <style>
-                .footer-links {
-                    align-items: center;
-                    display: flex;
-                    justify-content: space-around;
-                }
-            </style>
             <footer id="footer" class="app-header">
                 <div class="footer-links">
                     <a href="https://github.com/ExpressLRS/ExpressLRS">
