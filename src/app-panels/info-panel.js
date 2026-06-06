@@ -1,13 +1,10 @@
 import {html, LitElement} from "lit"
 import {customElement} from "lit/decorators.js"
 import {elrsState, formatBand, formatWifiRssi, SERIAL_OPTIONS1} from "../app-state/state.js"
+import {EwfElement} from "../components/ewf-element.js";
 
 @customElement('info-panel')
-class InfoPanel extends LitElement {
-    createRenderRoot() {
-        return this
-    }
-
+class InfoPanel extends EwfElement {
     render() {
         return html`
             <div class="mui-panel mui--text-title">Information</div>

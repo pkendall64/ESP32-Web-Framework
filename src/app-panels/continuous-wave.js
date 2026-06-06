@@ -2,9 +2,10 @@ import {html, LitElement} from 'lit'
 import {customElement, query, state} from 'lit/decorators.js'
 import {loadJSON, post} from "../utils/feedback.js"
 import {elrsState} from "../app-state/state.js"
+import {EwfElement} from "../components/ewf-element.js";
 
 @customElement('continuous-wave')
-export class ContinuousWave extends LitElement {
+export class ContinuousWave extends EwfElement {
     @query('#optionsSetSubGHz') accessor optionsSetSubGHz
     @query('#radio2') accessor radio2
     @query('#measured') accessor measured
@@ -14,10 +15,6 @@ export class ContinuousWave extends LitElement {
     @state() accessor result = {}
     @state() accessor cwFreq
     loadPromise = null
-
-    createRenderRoot() {
-        return this
-    }
 
     render() {
         return html`

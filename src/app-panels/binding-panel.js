@@ -2,9 +2,10 @@ import {html, LitElement} from "lit"
 import {customElement, query, state} from "lit/decorators.js"
 import {elrsState, saveConfig, saveOptions} from "../app-state/state.js"
 import {calcMD5} from "./md5.js"
+import {EwfElement} from "../components/ewf-element.js";
 
 @customElement('binding-panel')
-class BindingPanel extends LitElement {
+class BindingPanel extends EwfElement {
     @query('#phrase') accessor phrase
 
     @state() accessor uid = []
@@ -23,10 +24,6 @@ class BindingPanel extends LitElement {
         this.originalUID = elrsState.config.uid
         this.originalUIDType = (elrsState.settings && elrsState.settings.uidtype) ? elrsState.settings.uidtype : ''
         this._updateUIDType(this.originalUIDType)
-    }
-
-    createRenderRoot() {
-        return this
     }
 
     render() {

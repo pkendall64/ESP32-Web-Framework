@@ -3,6 +3,7 @@ import {customElement} from "lit/decorators.js"
 import {elrsState, saveConfig} from "../app-state/state.js"
 import {_renderOptions} from "../utils/libs.js"
 import {post} from "../utils/feedback.js"
+import {EwfElement} from "../components/ewf-element.js";
 
 const ACTION_OPTIONS = ['Unused', 'Increase Power', 'Go to VTX Band Menu', 'Go to VTX Channel Menu',
     'Send VTX Settings', 'Start WiFi', 'Send Bind Command', 'Start BLE Joystick']
@@ -16,7 +17,7 @@ const COUNT_OPTIONS = [
 ]
 
 @customElement('buttons-panel')
-class ButtonsPanel extends LitElement {
+class ButtonsPanel extends EwfElement {
 
     colorTimer = undefined
     colorUpdated = false
@@ -25,9 +26,9 @@ class ButtonsPanel extends LitElement {
     currentButtonActionsJson = '[]'
     buttonActionsInitialized = false
 
-    createRenderRoot() {
+    constructor() {
+        super()
         this._timeoutCurrentColors = this._timeoutCurrentColors.bind(this)
-        return this
     }
 
     render() {

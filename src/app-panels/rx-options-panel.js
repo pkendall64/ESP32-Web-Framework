@@ -3,23 +3,23 @@ import {customElement, state} from "lit/decorators.js"
 import {_renderOptions, _uintInput} from "../utils/libs.js"
 import {elrsState, saveOptionsAndConfig} from "../app-state/state.js"
 import {postWithFeedback} from "../utils/feedback.js"
+import {EwfElement} from "../components/ewf-element.js";
 
 @customElement('rx-options-panel')
-class RxOptionsPanel extends LitElement {
+class RxOptionsPanel extends EwfElement {
     @state() accessor domain
     @state() accessor enableModelMatch
     @state() accessor lockOnFirst
     @state() accessor modelId
     @state() accessor forceTlmOff
 
-    createRenderRoot() {
+    constructor() {
+        super()
         this.domain = elrsState.options.domain
         this.lockOnFirst = elrsState.options['lock-on-first-connection']
         this.enableModelMatch = elrsState.config.modelid!==undefined && elrsState.config.modelid !== 255
         this.modelId = elrsState.config.modelid===undefined ? 0 : elrsState.config.modelid
         this.forceTlmOff = elrsState.config['force-tlm']
-        this.save = this.save.bind(this)
-        return this
     }
 
     render() {

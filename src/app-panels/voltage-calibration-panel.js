@@ -2,6 +2,7 @@ import {html, LitElement} from "lit"
 import {customElement, state} from "lit/decorators.js"
 import {post, showAlert, saveJSONWithReboot} from "../utils/feedback.js"
 import {loadHardware, setHardwareState} from "../app-state/state.js"
+import {EwfElement} from "../components/ewf-element.js";
 
 // FEATURE:IS_8285
 const VOLTAGE_SOURCE_DEFS = [{id: 'vbat', label: 'VBat'}]
@@ -183,7 +184,7 @@ class SerializedSampleQueue {
 }
 
 @customElement('voltage-calibration-panel')
-class VoltageCalibrationPanel extends LitElement {
+class VoltageCalibrationPanel extends EwfElement {
     @state() accessor sources = []
     @state() accessor selectedSource = null
     @state() accessor step = STEP_HIGH
@@ -207,10 +208,6 @@ class VoltageCalibrationPanel extends LitElement {
             failureThreshold: SAMPLE_FAILURE_ALERT_THRESHOLD,
             onFailureThreshold: () => this._handleSampleFailureThreshold()
         })
-    }
-
-    createRenderRoot() {
-        return this
     }
 
     connectedCallback() {
@@ -545,7 +542,7 @@ class VoltageCalibrationPanel extends LitElement {
                     highCandidate.adcMedian <= lowCandidate.adcMedian ||
                     adcSpan < ADC_MIN_SPAN ||
                     projectedHighAdc >= adcCeiling ||
-                    projectedHighAdc <= projectedLowAdc
+                    projectedHighAdc <= projectedLowAdc ||
                     (projectedHighAdc - projectedLowAdc) < ADC_MIN_SPAN) continue
 
                 if (supportedSpan > bestSelectionSpan || (supportedSpan === bestSelectionSpan && lowCandidate.atten < bestAtten)) {

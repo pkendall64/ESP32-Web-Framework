@@ -3,9 +3,10 @@ import {customElement, query, state} from "lit/decorators.js"
 import {elrsState} from "../app-state/state.js"
 import {postWithFeedback} from "../utils/feedback.js"
 import "../components/autocomplete.js"
+import {EwfElement} from "../components/ewf-element.js";
 
 @customElement('wifi-panel')
-class WifiPanel extends LitElement {
+class WifiPanel extends EwfElement {
     @state() accessor selectedValue = '0'
     @state() accessor showLoader = true
     @state() accessor wifiOnInterval
@@ -16,13 +17,9 @@ class WifiPanel extends LitElement {
 
     constructor() {
         super()
-    }
-
-    createRenderRoot() {
         this.wifiOnInterval = elrsState.options['wifi-on-interval'] === undefined ? 60 : elrsState.options['wifi-on-interval']
         this.wifiSsid = elrsState.options['wifi-ssid'] ?? ''
         this.wifiPassword = elrsState.options['wifi-password'] ?? ''
-        return this
     }
 
     _parseWifiOnInterval(value) {

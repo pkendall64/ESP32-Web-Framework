@@ -3,22 +3,23 @@ import {customElement, state} from "lit/decorators.js"
 import {elrsState, saveOptions} from "../app-state/state.js"
 import {_renderOptions} from "../utils/libs.js"
 import {postWithFeedback} from "../utils/feedback.js"
+import {EwfElement} from "../components/ewf-element.js";
 
 @customElement('tx-options-panel')
-class TxOptionsPanel extends LitElement {
+class TxOptionsPanel extends EwfElement {
     @state() accessor domain
     @state() accessor isAirport
     @state() accessor baudRate
     @state() accessor tlmInterval
     @state() accessor fanRuntime
 
-    createRenderRoot() {
+    constructor() {
+        super()
         this.domain = elrsState.options.domain
         this.isAirport = elrsState.options['is-airport']
         this.baudRate = elrsState.options['airport-uart-baud']
         this.tlmInterval = elrsState.options['tlm-interval']
         this.fanRuntime = elrsState.options['fan-runtime']
-        return this
     }
 
     render() {

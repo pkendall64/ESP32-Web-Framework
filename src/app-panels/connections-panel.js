@@ -1,7 +1,8 @@
-import {html, LitElement} from "lit"
+import {css, html, LitElement} from "lit"
 import {customElement} from "lit/decorators.js"
 import {elrsState, saveConfig} from "../app-state/state.js"
 import {postWithFeedback} from "../utils/feedback.js"
+import {EwfElement} from "../components/ewf-element.js";
 
 export const PWM_MODE_SERIAL = 10
 export const PWM_MODE_SERIAL2RX = 14
@@ -12,67 +13,68 @@ function _(el) {
 }
 
 @customElement('connections-panel')
-class ConnectionsPanel extends LitElement {
+class ConnectionsPanel extends EwfElement {
     pinModes = []
     pinRxIndex = undefined
     pinTxIndex = undefined
 
-    createRenderRoot() {
+    static styles = css`
+        .connections-panel-root { container-type: inline-size; }
+
+        .connections-panel-root .connections-mobile-warning { display: none; }
+
+        .connections-mobile-title { margin-bottom: 8px; }
+
+        /* If the container is too narrow in terms of characters, show the warning and hide the table */
+        @container (max-width: 80ch) {
+            .connections-panel-root .connections-mobile-warning { display: block; }
+            .connections-panel-root .connections-panel { display: none !important; }
+        }
+
+        /* Fallback for browsers without container queries: use an em-based viewport rule */
+        @supports not (container-type: inline-size) {
+            @media (max-width: 48em) {
+                .connections-panel-root .connections-mobile-warning { display: block; }
+                .connections-panel-root .connections-panel { display: none !important; }
+            }
+        }
+
+        .fixed-column {
+            width: 20px;
+            padding-left: 4px !important;
+            padding-right: 4px !important;
+        }
+
+        .compact {
+            padding-left: 10px !important;
+            padding-right: 10px !important;
+            padding-top: 5px !important;
+            margin-bottom: 5px !important;
+        }
+
+        .pwmpnl { min-width: fit-content; }
+        .pwmtbl table { overflow-x: auto; }
+        .pwmtbl th {
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .pwmtbl td { text-align: center; }
+
+        .pwmitm {
+            min-width: 6em;
+            white-space: nowrap;
+            width: fit-content;
+        }
+    `
+
+    constructor() {
+        super()
         this._onFormEdited = this._onFormEdited.bind(this)
-        return this
     }
 
     render() {
         return html`
-            <style>
-                .connections-panel-root { container-type: inline-size; }
-
-                .connections-panel-root .connections-mobile-warning { display: none; }
-
-                .connections-mobile-title { margin-bottom: 8px; }
-
-                /* If the container is too narrow in terms of characters, show the warning and hide the table */
-                @container (max-width: 80ch) {
-                    .connections-panel-root .connections-mobile-warning { display: block; }
-                    .connections-panel-root .connections-panel { display: none !important; }
-                }
-
-                /* Fallback for browsers without container queries: use an em-based viewport rule */
-                @supports not (container-type: inline-size) {
-                    @media (max-width: 48em) {
-                        .connections-panel-root .connections-mobile-warning { display: block; }
-                        .connections-panel-root .connections-panel { display: none !important; }
-                    }
-                }
-
-                .fixed-column {
-                    width: 20px;
-                    padding-left: 4px !important;
-                    padding-right: 4px !important;
-                }
-
-                .compact {
-                    padding-left: 10px !important;
-                    padding-right: 10px !important;
-                    padding-top: 5px !important;
-                    margin-bottom: 5px !important;
-                }
-
-                .pwmpnl { min-width: fit-content; }
-                .pwmtbl table { overflow-x: auto; }
-                .pwmtbl th {
-                    text-align: center;
-                    font-weight: bold;
-                }
-
-                .pwmtbl td { text-align: center; }
-
-                .pwmitm {
-                    min-width: 6em;
-                    white-space: nowrap;
-                    width: fit-content;
-                }
-            </style>
             <div class="connections-panel-root">
                 <div class="mui-panel mui--text-title">PWM Pin Functions</div>
                 <div class="mui-panel warning-bg connections-mobile-warning">

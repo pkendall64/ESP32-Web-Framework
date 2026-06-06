@@ -1,13 +1,10 @@
 import {html, LitElement} from "lit"
 import {customElement} from "lit/decorators.js"
 import {saveJSONWithReboot} from "../utils/feedback.js"
+import {EwfElement} from "../components/ewf-element.js";
 
 @customElement('models-panel')
-class ModelsPanel extends LitElement {
-    createRenderRoot() {
-        return this
-    }
-
+class ModelsPanel extends EwfElement {
     render() {
         return html`
             <div class="mui-panel mui--text-title">Import/Export Module Settings</div>

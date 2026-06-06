@@ -2,18 +2,19 @@ import {html, LitElement} from "lit"
 import {customElement, state} from "lit/decorators.js"
 import '../components/filedrag.js'
 import {post, showAlert, showConfirm} from "../utils/feedback.js"
+import {EwfElement} from "../components/ewf-element.js";
 
 @customElement('update-panel')
-class UpdatePanel extends LitElement {
+class UpdatePanel extends EwfElement {
     @state() accessor progress = 0
     @state() accessor progressText = ''
 
-    createRenderRoot() {
+    constructor() {
+        super()
         this._completeHandler = this._completeHandler.bind(this)
         this._progressHandler = this._progressHandler.bind(this)
         this._errorHandler = this._errorHandler.bind(this)
         this._abortHandler = this._abortHandler.bind(this)
-        return this
     }
 
     render() {

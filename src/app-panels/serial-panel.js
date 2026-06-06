@@ -3,9 +3,10 @@ import {customElement, state} from "lit/decorators.js"
 import {_renderOptions} from "../utils/libs.js"
 import {elrsState, saveOptionsAndConfig, SERIAL_OPTIONS1, SERIAL_OPTIONS2} from "../app-state/state.js"
 import {PWM_MODE_SERIAL, PWM_MODE_SERIAL2RX, PWM_MODE_SERIAL2TX} from "./connections-panel.js"
+import {EwfElement} from "../components/ewf-element.js";
 
 @customElement('serial-panel')
-class SerialPanel extends LitElement {
+class SerialPanel extends EwfElement {
 
     PROTOCOL_AIRPORT = SERIAL_OPTIONS1.length - 1
 
@@ -16,16 +17,14 @@ class SerialPanel extends LitElement {
     @state() accessor isAirport
     @state() accessor djiArmed
 
-    createRenderRoot() {
+    constructor() {
+        super()
         this.isAirport = elrsState.options['is-airport']
         this.serial1Protocol = this.isAirport ? this.PROTOCOL_AIRPORT : elrsState.config['serial-protocol']
         this.serial2Protocol = elrsState.config['serial1-protocol']
         this.baudRate = elrsState.options['rcvr-uart-baud']
         this.sbusFailsafe = elrsState.config['sbus-failsafe']
         this.djiArmed = elrsState.options['dji-permanently-armed']
-        this._saveSerial = this._saveSerial.bind(this)
-        this._setSbusFailsafe = this._setSbusFailsafe.bind(this)
-        return this
     }
 
     render() {

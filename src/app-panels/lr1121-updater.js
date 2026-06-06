@@ -3,9 +3,10 @@ import {customElement, query, state} from 'lit/decorators.js'
 import '../components/filedrag.js'
 import {loadJSON, post, postWithFeedback, showAlert} from "../utils/feedback.js"
 import {overlay} from '../utils/overlay.js'
+import {EwfElement} from "../components/ewf-element.js";
 
 @customElement('lr1121-updater')
-export class LR1121Updater extends LitElement {
+export class LR1121Updater extends EwfElement {
     @query('#radio2') accessor radio2
 
     @state() accessor data = undefined
@@ -14,12 +15,12 @@ export class LR1121Updater extends LitElement {
     @state() accessor manual = false
     loadPromise = null
 
-    createRenderRoot() {
+    constructor() {
+        super()
         this._progressHandler = this._progressHandler.bind(this)
         this._completeHandler = this._completeHandler.bind(this)
         this._errorHandler = this._errorHandler.bind(this)
         this._abortHandler = this._abortHandler.bind(this)
-        return this
     }
 
     render() {
