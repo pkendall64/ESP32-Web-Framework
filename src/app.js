@@ -2,7 +2,7 @@ import {LitElement, html} from 'lit'
 import {customElement, query, state} from "lit/decorators.js"
 import {initRipple} from './utils/ripple.js'
 import {initMuiSelect} from './utils/select.js'
-import {elrsState, formatBand} from './utils/state.js'
+import {elrsState, formatBand} from './app-state/state.js'
 import {hideLoadingOverlay, loadJSON, showConfirm, showLoadingOverlay} from "./utils/feedback.js"
 import {overlay} from './utils/overlay.js'
 import './components/header.js'

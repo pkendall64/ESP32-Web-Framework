@@ -1,6 +1,6 @@
 import {html, LitElement} from "lit"
 import {customElement, state} from "lit/decorators.js"
-import {elrsState, saveOptions} from "../utils/state.js"
+import {elrsState, saveOptions} from "../app-state/state.js"
 import {_renderOptions} from "../utils/libs.js"
 import {postWithFeedback} from "../utils/feedback.js"
 

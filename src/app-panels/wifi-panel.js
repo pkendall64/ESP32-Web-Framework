@@ -1,6 +1,6 @@
 import {html, LitElement} from "lit"
 import {customElement, query, state} from "lit/decorators.js"
-import {elrsState} from "../utils/state.js"
+import {elrsState} from "../app-state/state.js"
 import {postWithFeedback} from "../utils/feedback.js"
 import "../components/autocomplete.js"
 

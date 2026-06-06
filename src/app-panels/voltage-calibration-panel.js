@@ -1,7 +1,7 @@
 import {html, LitElement} from "lit"
 import {customElement, state} from "lit/decorators.js"
 import {post, showAlert, saveJSONWithReboot} from "../utils/feedback.js"
-import {loadHardware, setHardwareState} from "../utils/state.js"
+import {loadHardware, setHardwareState} from "../app-state/state.js"
 
 // FEATURE:IS_8285
 const VOLTAGE_SOURCE_DEFS = [{id: 'vbat', label: 'VBat'}]

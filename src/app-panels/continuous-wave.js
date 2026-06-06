@@ -1,7 +1,7 @@
 import {html, LitElement} from 'lit'
 import {customElement, query, state} from 'lit/decorators.js'
 import {loadJSON, post} from "../utils/feedback.js"
-import {elrsState} from "../utils/state.js"
+import {elrsState} from "../app-state/state.js"
 
 @customElement('continuous-wave')
 export class ContinuousWave extends LitElement {

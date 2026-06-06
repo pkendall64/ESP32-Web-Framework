@@ -1,11 +1,11 @@
-import '../pages/hardware-layout.js'
+import '../app-panels/hardware-layout.js'
 
 // FEATURE:NOT IS_TX
-import '../pages/voltage-calibration-panel.js'
+import '../app-panels/voltage-calibration-panel.js'
 // /FEATURE:NOT IS_TX
 
-import '../pages/continuous-wave.js'
+import '../app-panels/continuous-wave.js'
 
 // FEATURE:HAS_LR1121
-import '../pages/lr1121-updater.js'
+import '../app-panels/lr1121-updater.js'
 // /FEATURE:HAS_LR1121

@@ -1,6 +1,6 @@
 import {html, LitElement} from "lit"
 import {customElement} from "lit/decorators.js"
-import {elrsState, saveConfig} from "../utils/state.js"
+import {elrsState, saveConfig} from "../app-state/state.js"
 import {postWithFeedback} from "../utils/feedback.js"
 
 export const PWM_MODE_SERIAL = 10

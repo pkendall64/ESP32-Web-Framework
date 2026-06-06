@@ -1,5 +1,8 @@
 import {State} from "@lit-app/state"
-import {loadJSON, post, saveJSONWithReboot, showAlert} from "./feedback.js"
+import {loadJSON, post, saveJSONWithReboot, showAlert} from "../utils/feedback.js"
+
+export const SERIAL_OPTIONS1 = ["CRSF", "Inverted CRSF", "SBUS", "Inverted SBUS", "SUMD", "DJI RS Pro", "HoTT Telemetry", "MAVLink", "DisplayPort", "GPS", "AirPort"]
+export const SERIAL_OPTIONS2 = ["Off", "CRSF", "Inverted CRSF", "SBUS", "Inverted SBUS", "SUMD", "DJI RS Pro", "HoTT Telemetry", "IRC Tramp", "TBS SmartAudio", "DisplayPort", "GPS"]
 
 class ElrsState extends State {
     config = {}
