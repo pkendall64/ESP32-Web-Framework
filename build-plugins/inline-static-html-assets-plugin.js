@@ -12,6 +12,8 @@ function inlineForHtml(code, tagName) {
   return code.replace(new RegExp(`</${tagName}`, 'gi'), `<\\/${tagName}`)
 }
 
+const SHARED_APP_CSS_ATTR = 'data-ewf-shared-app-css'
+
 function toDataUrl(contentType, data) {
   return `data:${contentType};base64,${data.toString('base64')}`
 }
@@ -55,7 +57,7 @@ export function inlineStaticHtmlAssetsPlugin() {
 
         indexHtml = indexHtml.replace(
           /<link rel="stylesheet" crossorigin href="\/assets\/app-[^"]+\.css">/,
-          `<style>${inlineForHtml(appCss, 'style')}</style>`
+          `<style ${SHARED_APP_CSS_ATTR}>${inlineForHtml(appCss, 'style')}</style>`
         )
 
         await fs.unlink(appCssPath)

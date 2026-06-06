@@ -75,7 +75,7 @@ export default defineConfig(({ command, mode }) => {
           },
         },
       },
-      cssCodeSplit: false,
+      cssCodeSplit: true,
       sourcemap: false,
     }
   }
