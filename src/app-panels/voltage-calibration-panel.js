@@ -3,6 +3,7 @@ import {customElement, state} from "lit/decorators.js"
 import {post, showAlert, saveJSONWithReboot} from "../utils/feedback.js"
 import {loadHardware, setHardwareState} from "../app-state/state.js"
 import {EwfElement} from "../components/ewf-element.js";
+import "../components/icon.js"
 
 let VOLTAGE_SOURCE_DEFS
 let CALIBRATION_ATTENUATIONS
@@ -273,7 +274,7 @@ class VoltageCalibrationPanel extends EwfElement {
                 <div class="alert-frame wizard" @click=${(e) => e.stopPropagation()}>
                     <div class="alert-header">
                             <div class="alert-title-row">
-                                <span class="alert-title-icon icon--symbols icon--symbols--voltage" aria-hidden="true"></span>
+                                <ewf-icon class="alert-title-icon" name="voltage" aria-hidden="true"></ewf-icon>
                                 <div class="wizard-title mui--text-title">${this.selectedSource?.label} Calibration</div>
                             </div>
                         <span class="alert-close" @click=${this._resetWizard}>X</span>

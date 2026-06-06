@@ -4,6 +4,7 @@ import {customElement, state} from "lit/decorators.js"
 import {hideLoadingOverlay, showLoadingOverlay} from "../utils/feedback.js";
 import {APP_MENU} from "../app-menu/app-menu.js";
 import {EwfElement} from "./ewf-element.js";
+import "./icon.js"
 
 @customElement('side-menu')
 class SideMenu extends EwfElement {
@@ -53,6 +54,10 @@ class SideMenu extends EwfElement {
             border-width: 12px 12px 12px 0;
             border-color: transparent #2196F3 transparent transparent;
         }
+
+        ewf-icon {
+            margin-right: 20px;
+        }
     `
 
     render() {
@@ -82,7 +87,7 @@ class SideMenu extends EwfElement {
                 return html`
                     <li>
                         <a id="menu-${x[0]}" href="#${x[0]}" class="${this.activeMenu === x[0] ? 'active' : ''}">
-                        <span class="mui--align-middle icon--symbols icon--symbols--${x[0]}"></span>${x[1].label}
+                        <ewf-icon class="mui--align-middle" name="${x[0]}" aria-hidden="true"></ewf-icon>${x[1].label}
                         </a>
                     </li>`
             }

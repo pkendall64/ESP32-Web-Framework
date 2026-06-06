@@ -27,20 +27,6 @@ const SAFELIST_TOKENS = new Set([
   'question-btn',
   'success-bg',
   'success-btn',
-  // Side-menu icon classes are composed dynamically: `icon--symbols--${route}`
-  'icon--symbols--info',
-  'icon--symbols--bind',
-  'icon--symbols--options',
-  'icon--symbols--models',
-  'icon--symbols--wifi',
-  'icon--symbols--update',
-  'icon--symbols--connections',
-  'icon--symbols--serial',
-  'icon--symbols--buttons',
-  'icon--symbols--hardware',
-  'icon--symbols--wave',
-  'icon--symbols--lr1121',
-  'icon--symbols--voltage',
 ])
 
 function applySafelist(usedTokens) {

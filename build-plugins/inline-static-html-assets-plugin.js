@@ -56,7 +56,7 @@ export function inlineStaticHtmlAssetsPlugin() {
         const appCss = await fs.readFile(appCssPath, 'utf8')
 
         indexHtml = indexHtml.replace(
-          /<link rel="stylesheet" crossorigin href="\/assets\/app-[^"]+\.css">/,
+          /<link[^>]+rel="stylesheet"[^>]+href="\/assets\/app-[^"]+\.css"[^>]*>/,
           `<style ${SHARED_APP_CSS_ATTR}>${inlineForHtml(appCss, 'style')}</style>`
         )
 

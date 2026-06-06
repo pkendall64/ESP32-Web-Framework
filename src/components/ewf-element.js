@@ -2,7 +2,7 @@ import { LitElement } from 'lit'
 
 const SHARED_APP_CSS_ATTR = 'data-ewf-shared-app-css'
 const SHARED_APP_CSS_STYLE_SELECTOR = `style[${SHARED_APP_CSS_ATTR}]`
-const SHARED_APP_CSS_LINK_SELECTOR = `link[${SHARED_APP_CSS_ATTR}], link[rel="stylesheet"][href*="src/assets/all.css"]`
+const SHARED_APP_CSS_LINK_SELECTOR = `link[${SHARED_APP_CSS_ATTR}]`
 const SHARED_APP_CSS_ANY_SELECTOR = `${SHARED_APP_CSS_STYLE_SELECTOR}, ${SHARED_APP_CSS_LINK_SELECTOR}`
 
 let sharedAppStylesheet = null
