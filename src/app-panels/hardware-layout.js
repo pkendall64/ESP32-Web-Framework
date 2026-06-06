@@ -158,12 +158,12 @@ export class HardwareLayout extends EwfElement {
     }
 
     _field(id) {
-        return document.getElementById(id)
+        return this.renderRoot?.getElementById(id) || null
     }
 
     _initTooltips() {
         const add = (cls, label) => {
-            const images = this.querySelectorAll('.' + cls)
+            const images = this.renderRoot?.querySelectorAll('.' + cls) || []
             images.forEach(i => i.setAttribute('title', label))
         }
         add('icon-input', 'Digital Input')

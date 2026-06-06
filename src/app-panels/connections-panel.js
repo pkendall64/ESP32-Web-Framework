@@ -8,9 +8,6 @@ export const PWM_MODE_SERIAL = 10
 export const PWM_MODE_SERIAL2RX = 14
 export const PWM_MODE_SERIAL2TX = 15
 
-function _(el) {
-    return document.getElementById(el)
-}
 
 @customElement('connections-panel')
 class ConnectionsPanel extends EwfElement {
@@ -67,11 +64,6 @@ class ConnectionsPanel extends EwfElement {
             width: fit-content;
         }
     `
-
-    constructor() {
-        super()
-        this._onFormEdited = this._onFormEdited.bind(this)
-    }
 
     render() {
         return html`
@@ -152,11 +144,15 @@ class ConnectionsPanel extends EwfElement {
         `
     }
 
-    firstUpdated(_) {
+    _byId(id) {
+        return this.renderRoot?.getElementById(id) || null
+    }
+
+    firstUpdated(changed) {
         elrsState.config.pwm.forEach((item, index) => {
-            const modeField = _(`pwm_${index}_mode`)
+            const modeField = this._byId(`pwm_${index}_mode`)
             this._pinModeChange(modeField, index)
-            const failsafeModeField = _(`pwm_${index}_fsmode`)
+            const failsafeModeField = this._byId(`pwm_${index}_fsmode`)
             this._failsafeModeChange(failsafeModeField, index)
         })
     }
@@ -247,12 +243,19 @@ class ConnectionsPanel extends EwfElement {
     }
 
     _pinModeChange(pinMode, index) {
+        if (!pinMode) return
+
         const setDisabled = (index, onoff) => {
-            _(`pwm_${index}_ch`).disabled = onoff
-            _(`pwm_${index}_inv`).disabled = onoff
-            _(`pwm_${index}_stretch`).disabled = onoff
-            _(`pwm_${index}_fs`).disabled = onoff
-            _(`pwm_${index}_fsmode`).disabled = onoff
+            const ch = this._byId(`pwm_${index}_ch`)
+            const inv = this._byId(`pwm_${index}_inv`)
+            const stretch = this._byId(`pwm_${index}_stretch`)
+            const fs = this._byId(`pwm_${index}_fs`)
+            const fsMode = this._byId(`pwm_${index}_fsmode`)
+            if (ch) ch.disabled = onoff
+            if (inv) inv.disabled = onoff
+            if (stretch) stretch.disabled = onoff
+            if (fs) fs.disabled = onoff
+            if (fsMode) fsMode.disabled = onoff
         }
 
         // disable extra fields for serial & i2c pins
@@ -262,7 +265,8 @@ class ConnectionsPanel extends EwfElement {
             if (value > PWM_MODE_SERIAL) { // disable others
                 elrsState.config.pwm.forEach((item, other) => {
                     if (other !== index) {
-                        document.querySelectorAll(`#pwm_${other}_mode option`).forEach(opt => {
+                        const modeSelect = this._byId(`pwm_${other}_mode`)
+                        modeSelect?.querySelectorAll('option').forEach(opt => {
                             if (opt.value === value) {
                                 opt.disabled = enable
                             }
@@ -277,8 +281,9 @@ class ConnectionsPanel extends EwfElement {
 
         // put some constraints on pinRx/Tx mode selects
         if (this.pinRxIndex !== undefined && this.pinTxIndex !== undefined) {
-            const pinRxMode = _(`pwm_${this.pinRxIndex}_mode`)
-            const pinTxMode = _(`pwm_${this.pinTxIndex}_mode`)
+            const pinRxMode = this._byId(`pwm_${this.pinRxIndex}_mode`)
+            const pinTxMode = this._byId(`pwm_${this.pinTxIndex}_mode`)
+            if (!pinRxMode || !pinTxMode) return
             const pinRxModeValue = Number.parseInt(pinRxMode.value)
             const pinTxModeValue = Number.parseInt(pinTxMode.value)
             if (index === this.pinRxIndex) {
@@ -310,9 +315,15 @@ class ConnectionsPanel extends EwfElement {
     }
 
     _failsafeModeChange(failsafeMode, index) {
-        const mode = _(`pwm_${index}_mode`).value
+        if (!failsafeMode) return
+
+        const modeField = this._byId(`pwm_${index}_mode`)
+        if (!modeField) return
+
+        const mode = modeField.value
         if (mode < PWM_MODE_SERIAL) {
-            const failsafeField = _(`pwm_${index}_fs`)
+            const failsafeField = this._byId(`pwm_${index}_fs`)
+            if (!failsafeField) return
             if (failsafeMode.value === '0') {
                 failsafeField.disabled = false
                 failsafeField.style.display = 'block'
@@ -331,13 +342,14 @@ class ConnectionsPanel extends EwfElement {
         let ch = 0
         let inField
         const outData = []
-        while (inField = _(`pwm_${ch}_ch`)) {
+        while (inField = this._byId(`pwm_${ch}_ch`)) {
             const inChannel = inField.value
-            const mode = _(`pwm_${ch}_mode`).value
-            const invert = _(`pwm_${ch}_inv`).checked ? 1 : 0
-            const stretch = _(`pwm_${ch}_stretch`).checked ? 1 : 0
-            const failsafeField = _(`pwm_${ch}_fs`)
-            const failsafeModeField = _(`pwm_${ch}_fsmode`)
+            const mode = this._byId(`pwm_${ch}_mode`)?.value
+            const invert = this._byId(`pwm_${ch}_inv`)?.checked ? 1 : 0
+            const stretch = this._byId(`pwm_${ch}_stretch`)?.checked ? 1 : 0
+            const failsafeField = this._byId(`pwm_${ch}_fs`)
+            const failsafeModeField = this._byId(`pwm_${ch}_fsmode`)
+            if (!mode || !failsafeField || !failsafeModeField) break
             let failsafe = failsafeField.value
             if (failsafe > 2523) failsafe = 2523
             if (failsafe < 476) failsafe = 476

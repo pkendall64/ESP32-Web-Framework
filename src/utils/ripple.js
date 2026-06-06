@@ -40,6 +40,19 @@ function activateRipple(buttonEl, event) {
     })
 }
 
+function findButtonFromEvent(event) {
+    const path = event.composedPath?.()
+    if (path) {
+        for (const node of path) {
+            if (node?.classList?.contains?.('mui-btn')) {
+                return node
+            }
+        }
+    }
+
+    return event.target?.closest?.('.mui-btn') || null
+}
+
 function deactivateRipple(buttonEl) {
     const rippleEl = buttonEl?._rippleEl
     if (!rippleEl) return
@@ -64,7 +77,7 @@ export function initRipple() {
     const onStart = (event) => {
         if ((event.type === 'mousedown' || event.type === 'pointerdown') && event.button !== 0) return
 
-        const buttonEl = event.target.closest?.('.mui-btn')
+        const buttonEl = findButtonFromEvent(event)
         if (!buttonEl) return
 
         activeButtons.add(buttonEl)
@@ -72,7 +85,7 @@ export function initRipple() {
     }
 
     const onEnd = (event) => {
-        const buttonEl = event.target.closest?.('.mui-btn')
+        const buttonEl = findButtonFromEvent(event)
         if (buttonEl) {
             activeButtons.delete(buttonEl)
             deactivateRipple(buttonEl)

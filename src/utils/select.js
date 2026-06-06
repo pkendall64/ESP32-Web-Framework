@@ -4,7 +4,7 @@ const SELECTED_CLASS = 'mui--is-selected'
 const DISABLED_CLASS = 'mui--is-disabled'
 
 let activeMenu = null
-let selectObserver = null
+let rootObservers = new Map()
 let cleanupSelect = null
 
 function isTouchDevice() {
@@ -61,6 +61,14 @@ function getMenuPosition(wrapperEl, menuEl, selectedRow) {
 
 function destroyActiveMenu() {
     activeMenu?.destroy()
+}
+
+function eventPathContains(event, element) {
+    const path = event.composedPath?.()
+    if (path) {
+        return path.includes(element)
+    }
+    return element?.contains?.(event.target) || false
 }
 
 class SelectMenu {
@@ -161,7 +169,7 @@ class SelectMenu {
     }
 
     onDocumentClick(event) {
-        if (!this.wrapperEl.contains(event.target)) {
+        if (!eventPathContains(event, this.wrapperEl)) {
             this.destroy()
         }
     }
@@ -321,26 +329,45 @@ function setupWrapper(wrapperEl) {
 }
 
 function scanForSelects(root) {
-    if (!root || root.nodeType !== Node.ELEMENT_NODE) return
+    if (!root) return
 
-    if (root.matches?.('.mui-select')) {
-        setupWrapper(root)
+    if (root.nodeType === Node.ELEMENT_NODE) {
+        if (root.matches?.(`.${WRAPPER_CLASS}`)) {
+            setupWrapper(root)
+        }
+        root.querySelectorAll?.(`.${WRAPPER_CLASS}`).forEach(setupWrapper)
+        return
     }
 
-    root.querySelectorAll?.('.mui-select').forEach(setupWrapper)
+    root.querySelectorAll?.(`.${WRAPPER_CLASS}`).forEach(setupWrapper)
 }
 
-export function initMuiSelect() {
-    if (cleanupSelect || isTouchDevice()) {
-        return cleanupSelect || (() => {})
+function scanAndObserveNode(node) {
+    if (!node || !node.nodeType) return
+
+    if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.DOCUMENT_FRAGMENT_NODE) {
+        scanForSelects(node)
     }
 
-    scanForSelects(document.body)
+    const rootEl = node.nodeType === Node.ELEMENT_NODE ? node : null
+    if (rootEl?.shadowRoot) {
+        scanAndObserveRoot(rootEl.shadowRoot)
+    }
 
-    selectObserver = new MutationObserver((mutations) => {
+    node.querySelectorAll?.('*').forEach((el) => {
+        if (el.shadowRoot) {
+            scanAndObserveRoot(el.shadowRoot)
+        }
+    })
+}
+
+function observeRoot(root) {
+    if (!root || rootObservers.has(root)) return
+
+    const observer = new MutationObserver((mutations) => {
         for (const mutation of mutations) {
             if (mutation.type === 'childList') {
-                mutation.addedNodes.forEach(scanForSelects)
+                mutation.addedNodes.forEach(scanAndObserveNode)
             } else if (mutation.type === 'attributes' && mutation.target.tagName === 'SELECT') {
                 const wrapperEl = mutation.target.parentElement
                 if (wrapperEl?.classList.contains(WRAPPER_CLASS)) {
@@ -350,17 +377,39 @@ export function initMuiSelect() {
         }
     })
 
-    selectObserver.observe(document.body, {
+    observer.observe(root, {
         subtree: true,
         childList: true,
         attributes: true,
         attributeFilter: ['disabled'],
     })
 
+    rootObservers.set(root, observer)
+}
+
+function scanAndObserveRoot(root) {
+    if (!root) return
+    scanForSelects(root)
+    observeRoot(root)
+
+    root.querySelectorAll?.('*').forEach((el) => {
+        if (el.shadowRoot) {
+            scanAndObserveRoot(el.shadowRoot)
+        }
+    })
+}
+
+export function initMuiSelect() {
+    if (cleanupSelect || isTouchDevice()) {
+        return cleanupSelect || (() => {})
+    }
+
+    scanAndObserveRoot(document.body)
+
     cleanupSelect = () => {
         destroyActiveMenu()
-        selectObserver?.disconnect()
-        selectObserver = null
+        rootObservers.forEach((observer) => observer.disconnect())
+        rootObservers.clear()
         cleanupSelect = null
     }
 

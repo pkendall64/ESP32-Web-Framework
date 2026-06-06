@@ -131,8 +131,9 @@ export class LR1121Updater extends EwfElement {
 
     _uploadFile(file) {
         overlay('on', {keyboard: false, static: true})
+        const selectedRadio = this.renderRoot?.querySelector('input[name=optionsRadio]:checked')
         post('/lr1121', file, {
-            headers: {'X-Radio': document.querySelector('input[name=optionsRadio]:checked')?.value || '1'},
+            headers: {'X-Radio': selectedRadio?.value || '1'},
             onprogress: this._progressHandler,
             onload: this._completeHandler,
             onerror: this._errorHandler,
