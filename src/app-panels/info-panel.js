@@ -1,4 +1,4 @@
-import {html, LitElement} from "lit"
+import {html} from "lit"
 import {customElement} from "lit/decorators.js"
 import {elrsState, formatBand, formatWifiRssi, SERIAL_OPTIONS1} from "../app-state/state.js"
 import {EwfElement} from "../components/ewf-element.js";
@@ -75,9 +75,8 @@ class InfoPanel extends EwfElement {
     }
 
     _hasCustomSettings() {
-        let custom = false
         // customised hardware settings
-        custom = elrsState.options['is-airport'] || elrsState.options['wifi-on-interval'] !== 60
+        let custom = elrsState.options['is-airport'] || elrsState.options['wifi-on-interval'] !== 60
 
         // FEATURE: NOT IS_TX
         custom |= elrsState.config['pwm'] === undefined && elrsState.config['serial-protocol'] !== 0

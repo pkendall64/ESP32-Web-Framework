@@ -1,19 +1,19 @@
-import {html, LitElement} from 'lit'
-import {customElement, query, state} from 'lit/decorators.js'
-import {loadJSON, post} from "../utils/feedback.js"
-import {elrsState} from "../app-state/state.js"
-import {EwfElement} from "../components/ewf-element.js";
+import { html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { loadJSON, post } from '../utils/feedback.js'
+import { elrsState } from '../app-state/state.js'
+import { EwfElement } from '../components/ewf-element.js'
 
 @customElement('continuous-wave')
 export class ContinuousWave extends EwfElement {
-    @query('#optionsSetSubGHz') accessor optionsSetSubGHz
-    @query('#radio2') accessor radio2
-    @query('#measured') accessor measured
-
     @state() accessor data = undefined
     @state() accessor started = false
     @state() accessor result = {}
-    @state() accessor cwFreq
+    @state() accessor cwFreq = 0
+    @state() accessor selectedRadio = '1'
+    @state() accessor setSubGHz = false
+    @state() accessor measuredValue = ''
+
     loadPromise = null
 
     render() {
@@ -36,7 +36,8 @@ export class ContinuousWave extends EwfElement {
                                    name="optionsRadios"
                                    value="1"
                                    ?disabled=${this.started}
-                                   checked>
+                                   ?checked=${this.selectedRadio === '1'}
+                                   @change=${this._onRadioChange}>
                             <label for="radio1">Radio 1</label>
                         </div>
                         <div class="mui-radio">
@@ -44,7 +45,9 @@ export class ContinuousWave extends EwfElement {
                                    type="radio"
                                    name="optionsRadios"
                                    value="2"
-                                   ?disabled=${this.started}>
+                                   ?disabled=${this.started}
+                                   ?checked=${this.selectedRadio === '2'}
+                                   @change=${this._onRadioChange}>
                             <label for="radio2">Radio 2</label>
                         </div>
                     ` : html``}
@@ -55,7 +58,8 @@ export class ContinuousWave extends EwfElement {
                                    name="setSubGHz"
                                    id="optionsSetSubGHz"
                                    ?disabled=${this.started}
-                                   @click="${this._updateFreq}">
+                                   ?checked=${this.setSubGHz}
+                                   @change=${this._onSetSubGHzChange}>
                             <label for="optionsSetSubGHz">Set continuous wave center frequency to ${(this.data.center / 1000000)} MHz</label>
                         </div>
                     ` : ''}
@@ -67,12 +71,15 @@ export class ContinuousWave extends EwfElement {
                 </form>
                 <br>
                 <div class="mui-textfield">
-                    <input id="measured" type='number' required @input="${this._measured}"
+                    <input id="measured" type="number" required
+                           .value=${String(this.measuredValue)}
+                           @input=${this._onMeasuredInput}
                            placeholder="Enter peak/center frequency of measured continuous wave"
-                           @keypress="${(e) => {
-                               if (e.which !== 8 && e.which !== 0 && e.which < 48 || e.which > 57)
+                           @keypress=${(e) => {
+                               if ((e.which !== 8 && e.which !== 0 && e.which < 48) || e.which > 57) {
                                    e.preventDefault()
-                           }}"
+                               }
+                           }}
                     />
                     <label for="measured">Measured Center Frequency</label>
                 </div>
@@ -127,12 +134,22 @@ export class ContinuousWave extends EwfElement {
         this._updateFreq()
     }
 
+    _onRadioChange(e) {
+        this.selectedRadio = e.target?.value || '1'
+    }
+
+    _onSetSubGHzChange(e) {
+        this.setSubGHz = !!e.target?.checked
+        this._updateFreq()
+    }
+
     _updateFreq() {
+        if (!this.data) return
+
         this.cwFreq = this.data.center
         // FEATURE:HAS_LR1121
         if (elrsState.settings?.has_high_band && elrsState.settings?.has_low_band) {
-            if (!this.optionsSetSubGHz || !this.optionsSetSubGHz.checked)
-            {
+            if (!this.setSubGHz) {
                 this.cwFreq = this.data.center2
             }
         }
@@ -140,6 +157,7 @@ export class ContinuousWave extends EwfElement {
             this.cwFreq = this.data.center2
         }
         // /FEATURE:HAS_LR1121
+
         this._measured()
     }
 
@@ -147,18 +165,26 @@ export class ContinuousWave extends EwfElement {
         e.stopPropagation()
         e.preventDefault()
         this.started = true
+
         const formdata = new FormData()
-        formdata.append('radio', this.radio2?.checked ? 2 : 1)
+        formdata.append('radio', this.selectedRadio === '2' ? 2 : 1)
+
         // FEATURE:HAS_LR1121
         let subGHz = 0
         if (elrsState.settings.has_high_band && elrsState.settings.has_low_band) {
-            subGHz = this.optionsSetSubGHz.checked ? 1 : 0
+            subGHz = this.setSubGHz ? 1 : 0
         } else if (elrsState.settings.has_low_band) {
             subGHz = 1
         }
         formdata.append('subGHz', subGHz)
         // /FEATURE:HAS_LR1121
+
         post('/cw', formdata)
+    }
+
+    _onMeasuredInput(e) {
+        this.measuredValue = e.target?.value || ''
+        this._measured()
     }
 
     _measured() {
@@ -178,10 +204,16 @@ export class ContinuousWave extends EwfElement {
         const bad_offset = 125000
         // /FEATURE:HAS_LR1121
 
-        if (!this.measured) return
-        const calc = (this.measured.value / this.cwFreq) * xtalNominal
-        const rawShift = Math.round(this.measured.value - this.cwFreq)
+        const measured = Number.parseFloat(this.measuredValue)
+        if (!Number.isFinite(measured) || !this.cwFreq) {
+            this.result = {}
+            return
+        }
+
+        const calc = (measured / this.cwFreq) * xtalNominal
+        const rawShift = Math.round(measured - this.cwFreq)
         let icon
+
         if (Math.abs(rawShift) < warn_offset) {
             icon = html`
                 <svg width="64" height="64" viewBox="0 0 96 96">

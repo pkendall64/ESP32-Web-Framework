@@ -1,4 +1,4 @@
-import {html, LitElement} from "lit"
+import {html} from "lit"
 import {customElement, state} from "lit/decorators.js"
 import {elrsState, saveOptions} from "../app-state/state.js"
 import {_renderOptions} from "../utils/libs.js"

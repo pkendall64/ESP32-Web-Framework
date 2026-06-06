@@ -1,5 +1,5 @@
-import {html, LitElement} from 'lit'
-import {customElement, query, state} from 'lit/decorators.js'
+import { html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
 import '../components/filedrag.js'
 import {loadJSON, post, postWithFeedback, showAlert} from "../utils/feedback.js"
 import {overlay} from '../utils/overlay.js'
@@ -7,12 +7,11 @@ import {EwfElement} from "../components/ewf-element.js";
 
 @customElement('lr1121-updater')
 export class LR1121Updater extends EwfElement {
-    @query('#radio2') accessor radio2
-
     @state() accessor data = undefined
     @state() accessor status = ''
     @state() accessor progress = 0
     @state() accessor manual = false
+    @state() accessor selectedRadio = '1'
     loadPromise = null
 
     constructor() {
@@ -50,11 +49,15 @@ export class LR1121Updater extends EwfElement {
         if (!this.data?.radio2) return html``
         return html`
             <div class="mui-radio">
-                <input id="radio1" type="radio" name="optionsRadio" value="1" checked>
+                <input id="radio1" type="radio" name="optionsRadio" value="1"
+                       ?checked=${this.selectedRadio === '1'}
+                       @change=${this._onRadioChange}>
                 <label for="radio1">Update Radio 1</label>
             </div>
             <div class="mui-radio">
-                <input id="radio2" type="radio" name="optionsRadio" value="2">
+                <input id="radio2" type="radio" name="optionsRadio" value="2"
+                       ?checked=${this.selectedRadio === '2'}
+                       @change=${this._onRadioChange}>
                 <label for="radio2">Update Radio 2</label>
             </div>
         `
@@ -129,11 +132,14 @@ export class LR1121Updater extends EwfElement {
         if (files && files[0]) this._uploadFile(files[0])
     }
 
+    _onRadioChange(e) {
+        this.selectedRadio = e.target?.value || '1'
+    }
+
     _uploadFile(file) {
         overlay('on', {keyboard: false, static: true})
-        const selectedRadio = this.renderRoot?.querySelector('input[name=optionsRadio]:checked')
         post('/lr1121', file, {
-            headers: {'X-Radio': selectedRadio?.value || '1'},
+            headers: {'X-Radio': this.selectedRadio || '1'},
             onprogress: this._progressHandler,
             onload: this._completeHandler,
             onerror: this._errorHandler,

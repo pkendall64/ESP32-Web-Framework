@@ -1,5 +1,5 @@
-import {css, html, LitElement, nothing} from 'lit'
-import {customElement, state} from 'lit/decorators.js'
+import { css, html, nothing } from 'lit'
+import { customElement, query, state } from 'lit/decorators.js'
 import {loadJSON, postWithFeedback, saveJSONWithReboot} from '../utils/feedback.js'
 import '../components/filedrag.js'
 import HARDWARE_SCHEMA from './hardware-schema.js'
@@ -8,6 +8,8 @@ import {EwfElement} from "../components/ewf-element.js";
 
 @customElement('hardware-layout')
 export class HardwareLayout extends EwfElement {
+
+    @query('#upload_hardware') accessor formEl
 
     @state() accessor customised = false
     @state() accessor loadedHardwareJson = null
@@ -109,7 +111,13 @@ export class HardwareLayout extends EwfElement {
     _renderIcon(icon) {
         if (!icon) return html``
         if (icon === 'input-output') {
-            return html`<img class="icon-input"/><img class="icon-output"/>`
+            return html`<img class="icon-input" title="Digital Input"/><img class="icon-output" title="Digital Output"/>`
+        }
+        if (icon === 'analog') {
+            return html`<img class="icon-analog" title="Analog Input"/>`
+        }
+        if (icon === 'pwm') {
+            return html`<img class="icon-pwm" title="PWM Output"/>`
         }
         return html`<img class="icon-${icon}"/>`
     }
@@ -136,8 +144,6 @@ export class HardwareLayout extends EwfElement {
 
     connectedCallback() {
         super.connectedCallback()
-        // Add tooltips to icon classes after first paint
-        setTimeout(() => this._initTooltips(), 0)
         this.pageReady()
     }
 
@@ -158,24 +164,12 @@ export class HardwareLayout extends EwfElement {
     }
 
     _field(id) {
-        return this.renderRoot?.getElementById(id) || null
-    }
-
-    _initTooltips() {
-        const add = (cls, label) => {
-            const images = this.renderRoot?.querySelectorAll('.' + cls) || []
-            images.forEach(i => i.setAttribute('title', label))
-        }
-        add('icon-input', 'Digital Input')
-        add('icon-output', 'Digital Output')
-        add('icon-analog', 'Analog Input')
-        add('icon-pwm', 'PWM Output')
+        return this.formEl?.elements?.namedItem(id) || null
     }
 
     _onFileDrop(e) {
         const files = e.detail.files
-        const form = this._field('upload_hardware')
-        if (form) form.reset()
+        this.formEl?.reset()
         for (const file of files) {
             const reader = new FileReader()
             reader.onload = (ev) => {
@@ -215,9 +209,8 @@ export class HardwareLayout extends EwfElement {
     }
 
     _serializeCurrentConfig() {
-        const form = this._field('upload_hardware')
-        if (!form) return '{}'
-        const formData = new FormData(form)
+        if (!this.formEl) return '{}'
+        const formData = new FormData(this.formEl)
         return JSON.stringify(Object.fromEntries(formData), (k, v) => {
             if (v === '') return undefined
             const el = this._field(k)

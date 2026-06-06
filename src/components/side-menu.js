@@ -1,5 +1,5 @@
 import {css, html} from "lit"
-import {customElement, query, state} from "lit/decorators.js"
+import {customElement, state} from "lit/decorators.js"
 
 import {hideLoadingOverlay, showLoadingOverlay} from "../utils/feedback.js";
 import {APP_MENU} from "../app-menu/app-menu.js";
@@ -9,7 +9,6 @@ import {EwfElement} from "./ewf-element.js";
 class SideMenu extends EwfElement {
 
     @state() accessor activeMenu;
-    @query("ul") accessor groups
     loaded = []
 
     static styles = css`

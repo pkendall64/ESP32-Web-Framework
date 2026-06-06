@@ -1,4 +1,4 @@
-import {html, LitElement} from "lit"
+import {html} from "lit"
 import {customElement} from "lit/decorators.js"
 import {saveJSONWithReboot} from "../utils/feedback.js"
 import {EwfElement} from "../components/ewf-element.js";

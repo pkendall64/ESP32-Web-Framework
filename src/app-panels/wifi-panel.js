@@ -1,4 +1,4 @@
-import {html, LitElement} from "lit"
+import {html} from "lit"
 import {customElement, query, state} from "lit/decorators.js"
 import {elrsState} from "../app-state/state.js"
 import {postWithFeedback} from "../utils/feedback.js"
