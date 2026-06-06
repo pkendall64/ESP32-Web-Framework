@@ -4,6 +4,7 @@ const BODY_CLASS = 'mui--overflow-hidden'
 let activeElement = null
 let keyupHandler = null
 let clickHandler = null
+let currentOptions = null
 
 function getOverlay() {
     return document.getElementById(OVERLAY_ID)
@@ -57,7 +58,7 @@ export function overlayOn(options = {}, childElement) {
         static: options.static === true,
         onclose: options.onclose,
     }
-    overlayEl.overlayOptions = resolvedOptions
+    currentOptions = resolvedOptions
 
     clearKeyupHandler()
     if (resolvedOptions.keyboard) {
@@ -84,15 +85,15 @@ export function overlayOn(options = {}, childElement) {
 
 export function overlayOff() {
     const overlayEl = getOverlay()
-    let onclose
+    const onclose = currentOptions?.onclose
 
     if (overlayEl) {
         clearChildren(overlayEl)
-        onclose = overlayEl.overlayOptions?.onclose
         clearClickHandler(overlayEl)
         overlayEl.parentNode?.removeChild(overlayEl)
     }
 
+    currentOptions = null
     document.body.classList.remove(BODY_CLASS)
     clearKeyupHandler()
 

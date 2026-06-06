@@ -36,11 +36,6 @@ export async function showLoadingOverlay(message) {
       .loading-message {
         font-weight: 600;
       }
-
-      #mui-overlay.loading-active {
-        background-color: rgba(255, 255, 255, 0.06);
-        backdrop-filter: blur(1px);
-      }
     </style>
     <div class="loading-overlay">
       <div class="loading-panel">
