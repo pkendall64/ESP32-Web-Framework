@@ -1,9 +1,9 @@
-import { css, html, LitElement, svg } from 'lit'
+import { css, html, svg } from 'lit'
 import { customElement } from 'lit/decorators.js'
-import { sharedCssLinks } from './allcss.js'
+import { EwfElement } from './ewf-element.js'
 
 @customElement('ewf-header')
-export class EwfHeader extends LitElement {
+export class EwfHeader extends EwfElement {
 
     static styles = css`
         .app-header {
@@ -21,7 +21,6 @@ export class EwfHeader extends LitElement {
 
     render() {
         return html`
-            ${sharedCssLinks}
             <header class="app-header mui--appbar-height">
                 <a class="mui--align-middle sidedrawer-toggle mui--visible-xs-inline-block mui--visible-sm-inline-block js-show-sidedrawer"
                    @click="${() => this.showSidedrawer(true)}">${this.menuIcon}</a>
