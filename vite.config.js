@@ -60,18 +60,22 @@ export default defineConfig(({ command, mode }) => {
         output: {
           entryFileNames: 'assets/[name]-[hash].js',
           chunkFileNames: 'assets/[name]-[hash].js',
+          assetFileNames(assetInfo) {
+            if (assetInfo?.name?.endsWith('.css')) {
+              return 'assets/app-[hash][extname]'
+            }
+            return 'assets/[name]-[hash][extname]'
+          },
           manualChunks(id) {
             const p = id.split('\\').join('/')
             if (p.includes('/src/utils/') || p.includes('/src/components/')) {
               return 'utils'
             }
-            if (id.includes('.css'))
-              return 'app'
             return undefined
           },
         },
       },
-      cssCodeSplit: true,
+      cssCodeSplit: false,
       sourcemap: false,
     }
   }

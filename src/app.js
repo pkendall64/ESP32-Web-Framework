@@ -1,10 +1,11 @@
-import {LitElement, html, svg} from 'lit'
+import {LitElement, html} from 'lit'
 import {customElement, query, state} from "lit/decorators.js"
 import {initRipple} from './utils/ripple.js'
 import {initMuiSelect} from './utils/select.js'
 import {elrsState, formatBand} from './utils/state.js'
 import {hideLoadingOverlay, loadJSON, showConfirm, showLoadingOverlay} from "./utils/feedback.js"
 import {overlay} from './utils/overlay.js'
+import './components/ewf-header.js'
 import './components/ewf-footer.js'
 import './components/side-menu.js'
 
@@ -20,8 +21,6 @@ export class App extends LitElement {
     removeRippleListeners = null
     removeSelectListeners = null
     sidedrawerClosePromise = null
-
-    menuIcon = svg`<svg width="40" height="40" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="48" d="M88 152h336M88 256h336M88 360h336"/></svg>`
 
     // Track the currently rendered route so we can restore it when a page blocks navigation
     @state() accessor currentRoute = null
@@ -52,18 +51,12 @@ export class App extends LitElement {
                 <div class="mui-divider"></div>
                 <side-menu></side-menu>
             </div>
-            <header id="header" class="app-header mui--appbar-height">
-                <a class="mui--align-middle sidedrawer-toggle mui--visible-xs-inline-block mui--visible-sm-inline-block js-show-sidedrawer"
-                   @click="${this.showSidedrawer}">${this.menuIcon}</a>
-                <a class="mui--align-middle sidedrawer-toggle mui--hidden-xs mui--hidden-sm js-hide-sidedrawer"
-                   @click="${this.hideSidedrawer}">${this.menuIcon}</a>
-                <div class="app-header-meta">
-                    <div id="product_name">${elrsState.settings?.product_name}</div>
-                    <div>
-                        <b>Firmware Rev. </b>${elrsState.settings?.version} ${formatBand()}
-                    </div>
+            <ewf-header id="header" @show-side-drawer=${(e) => e.detail.show ? this.showSidedrawer() : this.hideSidedrawer()}>
+                <div id="product_name">${elrsState.settings?.product_name}</div>
+                <div>
+                    <b>Firmware Rev. </b>${elrsState.settings?.version} ${formatBand()}
                 </div>
-            </header>
+            </ewf-header>
             <div id="content-wrapper">
                 <div class="mui--appbar-height"></div>
                 <div id="main" class="mui-container-fluid">${this.sideMenuEl?.showPanel(this.currentRoute)}</div>
