@@ -4,24 +4,30 @@ import {post, showAlert, saveJSONWithReboot} from "../utils/feedback.js"
 import {loadHardware, setHardwareState} from "../app-state/state.js"
 import {EwfElement} from "../components/ewf-element.js";
 
+let VOLTAGE_SOURCE_DEFS
+let CALIBRATION_ATTENUATIONS
+let ADC_MAX_VALUE
+let ADC_SATURATION_MARGIN
+let ADC_MIN_SPAN
+
 // FEATURE:IS_8285
-const VOLTAGE_SOURCE_DEFS = [{id: 'vbat', label: 'VBat'}]
-const CALIBRATION_ATTENUATIONS = [-1]
-const ADC_MAX_VALUE = 1023
-const ADC_SATURATION_MARGIN = 6
-const ADC_MIN_SPAN = 16
+VOLTAGE_SOURCE_DEFS = [{id: 'vbat', label: 'VBat'}]
+CALIBRATION_ATTENUATIONS = [-1]
+ADC_MAX_VALUE = 1023
+ADC_SATURATION_MARGIN = 6
+ADC_MIN_SPAN = 16
 // /FEATURE:IS_8285
 // FEATURE:NOT IS_8285
-const VOLTAGE_SOURCE_DEFS = [
+VOLTAGE_SOURCE_DEFS = [
     {id: 'vbat', label: 'VBat'},
     {id: 'vsrc1', label: 'VSrc1'},
     {id: 'vsrc2', label: 'VSrc2'},
     {id: 'vsrc3', label: 'VSrc3'}
 ]
-const CALIBRATION_ATTENUATIONS = [4,5,6,7]
-const ADC_MAX_VALUE = 4095
-const ADC_SATURATION_MARGIN = 24
-const ADC_MIN_SPAN = 64
+CALIBRATION_ATTENUATIONS = [4,5,6,7]
+ADC_MAX_VALUE = 4095
+ADC_SATURATION_MARGIN = 24
+ADC_MIN_SPAN = 64
 // /FEATURE:NOT IS_8285
 const SAMPLE_REQUEST_TIMEOUT_MS = 500
 const SAMPLE_FAILURE_ALERT_THRESHOLD = 5

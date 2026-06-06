@@ -188,20 +188,24 @@ export class ContinuousWave extends EwfElement {
     }
 
     _measured() {
+        let xtalNominal
+        let warn_offset
+        let bad_offset
+
         // FEATURE:HAS_SX127X
-        const xtalNominal = 32000000
-        const warn_offset = 100000
-        const bad_offset = 125000
+        xtalNominal = 32000000
+        warn_offset = 100000
+        bad_offset = 125000
         // /FEATURE:HAS_SX127X
         // FEATURE:HAS_SX128X
-        const xtalNominal = 52000000
-        const warn_offset = 90000
-        const bad_offset = 180000
+        xtalNominal = 52000000
+        warn_offset = 90000
+        bad_offset = 180000
         // /FEATURE:HAS_SX128X
         // FEATURE:HAS_LR1121
-        const xtalNominal = 32000000
-        const warn_offset = 100000
-        const bad_offset = 125000
+        xtalNominal = 32000000
+        warn_offset = 100000
+        bad_offset = 125000
         // /FEATURE:HAS_LR1121
 
         const measured = Number.parseFloat(this.measuredValue)

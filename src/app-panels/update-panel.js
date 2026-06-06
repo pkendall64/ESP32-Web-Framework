@@ -103,13 +103,13 @@ class UpdatePanel extends EwfElement {
         this._clearFlashTimer()
         this._resetProgress()
 
-        const data = this._parseResponse(request, 'Invalid update response from device')
-        if (data.status === 'ok') {
-            this._showFlashingProgress(data.msg)
-        } else if (data.status === 'mismatch') {
-            this._confirmForceUpdate(data.msg)
+        const responseData = this._parseResponse(request, 'Invalid update response from device')
+        if (responseData.status === 'ok') {
+            this._showFlashingProgress(responseData.msg)
+        } else if (responseData.status === 'mismatch') {
+            this._confirmForceUpdate(responseData.msg)
         } else {
-            this._showAlert('error', 'Update Failed', data.msg || 'Unknown update response')
+            this._showAlert('error', 'Update Failed', responseData.msg || 'Unknown update response')
         }
     }
 
@@ -167,9 +167,9 @@ class UpdatePanel extends EwfElement {
     _confirmForceUpdate(message) {
         showConfirm('Targets Mismatch', message, 'Flash anyway', 'Cancel').then((action) => {
             if (action !== 'confirm') return
-            const data = new FormData()
-            data.append('action', action)
-            post('/forceupdate', data, {
+            const requestData = new FormData()
+            requestData.append('action', action)
+            post('/forceupdate', requestData, {
                 onload: (xhr) => {
                     const response = this._parseResponse(xhr, 'Invalid force-update response from device')
                     this._showAlert('info', 'Force Update', response.msg || 'Force update completed')
