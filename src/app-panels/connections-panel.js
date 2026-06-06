@@ -1,17 +1,27 @@
-import {css, html, LitElement} from "lit"
-import {customElement} from "lit/decorators.js"
-import {elrsState, saveConfig} from "../app-state/state.js"
-import {postWithFeedback} from "../utils/feedback.js"
-import {EwfElement} from "../components/ewf-element.js";
+import { css, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { elrsState, saveConfig } from '../app-state/state.js'
+import { postWithFeedback } from '../utils/feedback.js'
+import { EwfElement } from '../components/ewf-element.js'
 
 export const PWM_MODE_SERIAL = 10
 export const PWM_MODE_SERIAL2RX = 14
 export const PWM_MODE_SERIAL2TX = 15
 
+const PWM_CHANNEL_OPTIONS = [
+    'ch1', 'ch2', 'ch3', 'ch4',
+    'ch5 (AUX1)', 'ch6 (AUX2)', 'ch7 (AUX3)', 'ch8 (AUX4)',
+    'ch9 (AUX5)', 'ch10 (AUX6)', 'ch11 (AUX7)', 'ch12 (AUX8)',
+    'ch13 (AUX9)', 'ch14 (AUX10)', 'ch15 (AUX11)', 'ch16 (AUX12)'
+]
+
+const PWM_FAILSAFE_MODE_OPTIONS = ['Set Position', 'No Pulses', 'Last Position']
+const PWM_BASE_MODE_OPTIONS = ['50Hz', '60Hz', '100Hz', '160Hz', '333Hz', '400Hz', '10KHzDuty', 'On/Off']
 
 @customElement('connections-panel')
 class ConnectionsPanel extends EwfElement {
-    pinModes = []
+    @state() accessor pwmDraft = []
+
     pinRxIndex = undefined
     pinTxIndex = undefined
 
@@ -65,6 +75,17 @@ class ConnectionsPanel extends EwfElement {
         }
     `
 
+    connectedCallback() {
+        super.connectedCallback()
+        this._initializeDraft()
+    }
+
+    updated() {
+        if (!this.pwmDraft.length) {
+            this._initializeDraft()
+        }
+    }
+
     render() {
         return html`
             <div class="connections-panel-root">
@@ -78,7 +99,7 @@ class ConnectionsPanel extends EwfElement {
                 </div>
                 <div class="mui-panel connections-panel">
                     Set PWM output mode and failsafe positions.
-                    <form @input=${this._onFormEdited} @change=${this._onFormEdited}>
+                    <form>
                         <div class="mui-panel pwmpnl">
                             <table class="pwmtbl mui-table">
                                 <thead>
@@ -144,28 +165,55 @@ class ConnectionsPanel extends EwfElement {
         `
     }
 
-    _byId(id) {
-        return this.renderRoot?.getElementById(id) || null
-    }
+    _initializeDraft() {
+        if (this.pwmDraft.length) return
+        if (!Array.isArray(elrsState.config?.pwm) || !elrsState.config.pwm.length) return
 
-    firstUpdated(changed) {
-        elrsState.config.pwm.forEach((item, index) => {
-            const modeField = this._byId(`pwm_${index}_mode`)
-            this._pinModeChange(modeField, index)
-            const failsafeModeField = this._byId(`pwm_${index}_fsmode`)
-            this._failsafeModeChange(failsafeModeField, index)
+        this.pinRxIndex = undefined
+        this.pinTxIndex = undefined
+
+        const nextDraft = elrsState.config.pwm.map((item, index) => {
+            const failsafe = (item.config & 2047) + 476 // 11 bits
+            const ch = (item.config >> 11) & 15 // 4 bits
+            const inv = ((item.config >> 15) & 1) === 1
+            const mode = (item.config >> 16) & 15 // 4 bits
+            const stretch = ((item.config >> 20) & 1) === 1
+            const failsafeMode = (item.config >> 22) & 3 // 2 bits
+            const features = item.features
+
+            if (features & 1) this.pinRxIndex = index
+            if (features & 2) this.pinTxIndex = index
+
+            return { ch, inv, mode, stretch, failsafeMode, failsafe, features }
         })
+
+        this.pwmDraft = this._normalizeLinkedSerial(nextDraft)
     }
 
-    _enumSelectGenerate(id, val, arOptions, onchange) {
+    _normalizeLinkedSerial(rows) {
+        if (this.pinRxIndex === undefined || this.pinTxIndex === undefined) return rows
+
+        const next = rows.map((row) => ({ ...row }))
+        const pinRx = next[this.pinRxIndex]
+        const pinTx = next[this.pinTxIndex]
+        if (!pinRx || !pinTx) return next
+
+        if (Number(pinRx.mode) === PWM_MODE_SERIAL || Number(pinTx.mode) === PWM_MODE_SERIAL) {
+            next[this.pinRxIndex] = { ...pinRx, mode: PWM_MODE_SERIAL }
+            next[this.pinTxIndex] = { ...pinTx, mode: PWM_MODE_SERIAL }
+        }
+
+        return next
+    }
+
+    _enumSelectGenerate(id, val, arOptions, onchange, isOptionDisabled, disabled = false) {
         return html`
             <div class="mui-select compact">
-                <select id="${id}" class="pwmitm" @change="${onchange}">
+                <select id="${id}" class="pwmitm" @change="${onchange}" .value=${String(val)} ?disabled=${disabled}>
                     ${arOptions.map((item, idx) => {
-                        if (item) {
-                            return html`<option value="${idx}" ?selected=${idx === val}>${item}</option>`
-                        }
-                        return null
+                        if (!item) return null
+                        const optionDisabled = isOptionDisabled ? isOptionDisabled(idx) : false
+                        return html`<option value="${idx}" ?disabled=${optionDisabled}>${item}</option>`
                     })}
                 </select>
             </div>
@@ -188,186 +236,186 @@ class ConnectionsPanel extends EwfElement {
         return str
     }
 
-    _renderConnectionPins() {
-        this.pinRxIndex = undefined
-        this.pinTxIndex = undefined
-        this.pinModes = []
-        const htmlFields = []
-        elrsState.config.pwm.forEach((item, index) => {
-            const failsafe = (item.config & 2047) + 476; // 11 bits
-            const ch = (item.config >> 11) & 15; // 4 bits
-            const inv = (item.config >> 15) & 1
-            const mode = (item.config >> 16) & 15; // 4 bits
-            const stretch = (item.config >> 20) & 1
-            const failsafeMode = (item.config >> 22) & 3; // 2 bits
-            const features = item.features
-            const modes = ['50Hz', '60Hz', '100Hz', '160Hz', '333Hz', '400Hz', '10KHzDuty', 'On/Off']
-            if (features & 16) {
-                modes.push('DShot', 'DShot-3D')
-            } else {
-                modes.push(undefined, undefined)
-            }
-            if (features & 1) {
-                this.pinRxIndex = index
-                modes.push('Serial TX')
-            } else if (features & 2) {
-                this.pinTxIndex = index
-                modes.push('Serial RX')
-            } else {
-                modes.push(undefined)
-            }
-            modes.push(features & 4 ? 'I2C SCL' : undefined)
-            modes.push(features & 8 ? 'I2C SDA' : undefined)
-            modes.push(undefined)  // true PWM (not yet supported)
-            modes.push(features & 32 ? 'Serial2 RX' : undefined)
-            modes.push(features & 64 ? 'Serial2 TX' : undefined)
-
-            htmlFields.push(html`
-                <tr><td class="mui--text-center mui--text-title">${index + 1}</td>
-                <td>${this._generateFeatureBadges(features)}</td>
-                <td>${this._enumSelectGenerate(`pwm_${index}_mode`, mode, modes, (e) => {this._pinModeChange(e.target, index)})}</td>
-                <td>${this._enumSelectGenerate(`pwm_${index}_ch`, ch,
-                        ['ch1', 'ch2', 'ch3', 'ch4',
-                            'ch5 (AUX1)', 'ch6 (AUX2)', 'ch7 (AUX3)', 'ch8 (AUX4)',
-                            'ch9 (AUX5)', 'ch10 (AUX6)', 'ch11 (AUX7)', 'ch12 (AUX8)',
-                            'ch13 (AUX9)', 'ch14 (AUX10)', 'ch15 (AUX11)', 'ch16 (AUX12)'])}</td>
-                <td><div class="mui-checkbox mui--text-center"><input type="checkbox" id="pwm_${index}_inv" ?checked="${inv}"></div></td>
-                <td><div class="mui-checkbox mui--text-center"><input type="checkbox" id="pwm_${index}_stretch" ?checked="${stretch}"></div></td>
-                <td>${this._enumSelectGenerate(`pwm_${index}_fsmode`, failsafeMode, ['Set Position', 'No Pulses', 'Last Position'],
-                        (e) => {this._failsafeModeChange(e.target, index)})}</td>
-                <td><div class="mui-textfield compact"><input id="pwm_${index}_fs" value="${failsafe}" size="6" class="pwmitm" /></div></td></tr>
-            `)
-            this.pinModes[index] = mode
-        })
-        return htmlFields
-    }
-
-    _pinModeChange(pinMode, index) {
-        if (!pinMode) return
-
-        const setDisabled = (index, onoff) => {
-            const ch = this._byId(`pwm_${index}_ch`)
-            const inv = this._byId(`pwm_${index}_inv`)
-            const stretch = this._byId(`pwm_${index}_stretch`)
-            const fs = this._byId(`pwm_${index}_fs`)
-            const fsMode = this._byId(`pwm_${index}_fsmode`)
-            if (ch) ch.disabled = onoff
-            if (inv) inv.disabled = onoff
-            if (stretch) stretch.disabled = onoff
-            if (fs) fs.disabled = onoff
-            if (fsMode) fsMode.disabled = onoff
+    _buildModeOptions(index, features) {
+        const modes = [...PWM_BASE_MODE_OPTIONS]
+        if (features & 16) {
+            modes.push('DShot', 'DShot-3D')
+        } else {
+            modes.push(undefined, undefined)
         }
 
-        // disable extra fields for serial & i2c pins
-        setDisabled(index, Number.parseInt(pinMode.value) >= PWM_MODE_SERIAL)
+        if (index === this.pinRxIndex) {
+            modes.push('Serial TX')
+        } else if (index === this.pinTxIndex) {
+            modes.push('Serial RX')
+        } else {
+            modes.push(undefined)
+        }
 
-        const updateOthers = (value, enable) => {
-            if (value > PWM_MODE_SERIAL) { // disable others
-                elrsState.config.pwm.forEach((item, other) => {
-                    if (other !== index) {
-                        const modeSelect = this._byId(`pwm_${other}_mode`)
-                        modeSelect?.querySelectorAll('option').forEach(opt => {
-                            if (opt.value === value) {
-                                opt.disabled = enable
-                            }
-                        })
+        modes.push(features & 4 ? 'I2C SCL' : undefined)
+        modes.push(features & 8 ? 'I2C SDA' : undefined)
+        modes.push(undefined) // true PWM (not yet supported)
+        modes.push(features & 32 ? 'Serial2 RX' : undefined)
+        modes.push(features & 64 ? 'Serial2 TX' : undefined)
+
+        return modes
+    }
+
+    _isLinkedSerialEnabled() {
+        if (this.pinRxIndex === undefined || this.pinTxIndex === undefined) return false
+        const pinRx = this.pwmDraft[this.pinRxIndex]
+        const pinTx = this.pwmDraft[this.pinTxIndex]
+        if (!pinRx || !pinTx) return false
+        return Number(pinRx.mode) === PWM_MODE_SERIAL || Number(pinTx.mode) === PWM_MODE_SERIAL
+    }
+
+    _isModeOptionDisabled(index, value) {
+        if (value <= PWM_MODE_SERIAL) return false
+        return this.pwmDraft.some((row, other) => other !== index && Number(row.mode) === value)
+    }
+
+    _isModeSelectDisabled(index) {
+        return index === this.pinTxIndex && this._isLinkedSerialEnabled()
+    }
+
+    _isRowControlDisabled(index) {
+        const mode = Number(this.pwmDraft[index]?.mode)
+        return mode >= PWM_MODE_SERIAL
+    }
+
+    _renderPwmRow({ index, row, modeOptions, controlsDisabled, failsafeVisible, callbacks }) {
+        return html`
+            <tr><td class="mui--text-center mui--text-title">${index + 1}</td>
+            <td>${this._generateFeatureBadges(row.features)}</td>
+            <td>${this._enumSelectGenerate(
+                `pwm_${index}_mode`,
+                row.mode,
+                modeOptions,
+                callbacks.onModeChange,
+                callbacks.isModeOptionDisabled,
+                callbacks.modeSelectDisabled
+            )}</td>
+            <td>${this._enumSelectGenerate(
+                `pwm_${index}_ch`,
+                row.ch,
+                PWM_CHANNEL_OPTIONS,
+                callbacks.onChannelChange,
+                null,
+                controlsDisabled
+            )}</td>
+            <td><div class="mui-checkbox mui--text-center"><input type="checkbox" id="pwm_${index}_inv" ?checked="${row.inv}" ?disabled=${controlsDisabled} @change=${callbacks.onInvertChange}></div></td>
+            <td><div class="mui-checkbox mui--text-center"><input type="checkbox" id="pwm_${index}_stretch" ?checked="${row.stretch}" ?disabled=${controlsDisabled} @change=${callbacks.onStretchChange}></div></td>
+            <td>${this._enumSelectGenerate(
+                `pwm_${index}_fsmode`,
+                row.failsafeMode,
+                PWM_FAILSAFE_MODE_OPTIONS,
+                callbacks.onFailsafeModeChange,
+                null,
+                controlsDisabled
+            )}</td>
+            <td><div class="mui-textfield compact"><input id="pwm_${index}_fs" .value=${String(row.failsafe)} size="6" class="pwmitm" ?disabled=${controlsDisabled || !failsafeVisible} style="display:${failsafeVisible ? 'block' : 'none'}" @input=${callbacks.onFailsafeChange} /></div></td></tr>
+        `
+    }
+
+    _renderConnectionPins() {
+        return this.pwmDraft.map((row, index) => {
+            const modeOptions = this._buildModeOptions(index, row.features)
+            const controlsDisabled = this._isRowControlDisabled(index)
+            const failsafeVisible = Number(row.mode) < PWM_MODE_SERIAL && Number(row.failsafeMode) === 0
+
+            const callbacks = {
+                onModeChange: (e) => this._setMode(index, Number(e.target.value)),
+                isModeOptionDisabled: (value) => this._isModeOptionDisabled(index, value),
+                modeSelectDisabled: this._isModeSelectDisabled(index),
+                onChannelChange: (e) => this._updateRow(index, { ch: Number(e.target.value) }),
+                onInvertChange: (e) => this._updateRow(index, { inv: e.target.checked }),
+                onStretchChange: (e) => this._updateRow(index, { stretch: e.target.checked }),
+                onFailsafeModeChange: (e) => this._updateRow(index, { failsafeMode: Number(e.target.value) }),
+                onFailsafeChange: (e) => this._updateRow(index, { failsafe: e.target.value }),
+            }
+
+            return this._renderPwmRow({ index, row, modeOptions, controlsDisabled, failsafeVisible, callbacks })
+        })
+    }
+
+    _setMode(index, nextMode) {
+        let next = this.pwmDraft.map((row, rowIndex) => rowIndex === index ? { ...row, mode: nextMode } : { ...row })
+
+        if (this.pinRxIndex !== undefined && this.pinTxIndex !== undefined) {
+            const txModeBefore = Number(next[this.pinTxIndex]?.mode)
+            if (index === this.pinRxIndex && nextMode !== PWM_MODE_SERIAL && txModeBefore === PWM_MODE_SERIAL) {
+                next = next.map((row, rowIndex) => rowIndex === this.pinTxIndex ? { ...row, mode: 0 } : row)
+            }
+
+            const rxMode = Number(next[this.pinRxIndex]?.mode)
+            const txMode = Number(next[this.pinTxIndex]?.mode)
+            if (rxMode === PWM_MODE_SERIAL || txMode === PWM_MODE_SERIAL) {
+                next = next.map((row, rowIndex) => {
+                    if (rowIndex === this.pinRxIndex || rowIndex === this.pinTxIndex) {
+                        return { ...row, mode: PWM_MODE_SERIAL }
                     }
+                    return row
                 })
             }
         }
-        updateOthers(pinMode.value, true) // disable others
-        updateOthers(this.pinModes[index], false) // enable others
-        this.pinModes[index] = pinMode.value
 
-        // put some constraints on pinRx/Tx mode selects
-        if (this.pinRxIndex !== undefined && this.pinTxIndex !== undefined) {
-            const pinRxMode = this._byId(`pwm_${this.pinRxIndex}_mode`)
-            const pinTxMode = this._byId(`pwm_${this.pinTxIndex}_mode`)
-            if (!pinRxMode || !pinTxMode) return
-            const pinRxModeValue = Number.parseInt(pinRxMode.value)
-            const pinTxModeValue = Number.parseInt(pinTxMode.value)
-            if (index === this.pinRxIndex) {
-                if (pinRxModeValue === PWM_MODE_SERIAL) { // Serial
-                    pinTxMode.value = PWM_MODE_SERIAL
-                    setDisabled(this.pinRxIndex, true)
-                    setDisabled(this.pinTxIndex, true)
-                    pinTxMode.disabled = true
-                }
-                else if (pinTxModeValue === PWM_MODE_SERIAL) {
-                    pinTxMode.value = 0
-                    setDisabled(this.pinRxIndex, false)
-                    setDisabled(this.pinTxIndex, false)
-                    pinTxMode.disabled = false
-                }
-            }
-            if (index === this.pinTxIndex) {
-                if (pinTxModeValue === PWM_MODE_SERIAL) { // Serial
-                    pinRxMode.value = PWM_MODE_SERIAL
-                    setDisabled(this.pinRxIndex, true)
-                    setDisabled(this.pinTxIndex, true)
-                    pinTxMode.disabled = true
-                }
-            }
-            const pinTx = pinTxMode.value
-            if (pinRxModeValue !== PWM_MODE_SERIAL) pinTxMode.value = pinTx
-        }
-
+        this.pwmDraft = next
     }
 
-    _failsafeModeChange(failsafeMode, index) {
-        if (!failsafeMode) return
+    _updateRow(index, patch) {
+        this.pwmDraft = this.pwmDraft.map((row, rowIndex) => rowIndex === index ? { ...row, ...patch } : row)
+    }
 
-        const modeField = this._byId(`pwm_${index}_mode`)
-        if (!modeField) return
+    _clampFailsafe(value) {
+        let failsafe = Number.parseInt(value, 10)
+        if (Number.isNaN(failsafe)) failsafe = 476
+        if (failsafe > 2523) failsafe = 2523
+        if (failsafe < 476) failsafe = 476
+        return failsafe
+    }
 
-        const mode = modeField.value
-        if (mode < PWM_MODE_SERIAL) {
-            const failsafeField = this._byId(`pwm_${index}_fs`)
-            if (!failsafeField) return
-            if (failsafeMode.value === '0') {
-                failsafeField.disabled = false
-                failsafeField.style.display = 'block'
-            } else {
-                failsafeField.disabled = true
-                failsafeField.style.display = 'none'
+    _rowToRaw(row) {
+        const inChannel = Number(row.ch)
+        const mode = Number(row.mode)
+        const invert = row.inv ? 1 : 0
+        const stretch = row.stretch ? 1 : 0
+        const failsafeMode = Number(row.failsafeMode)
+        const failsafe = this._clampFailsafe(row.failsafe)
+
+        return (failsafeMode << 22) | (stretch << 20) | (mode << 16) | (invert << 15) | (inChannel << 11) | (failsafe - 476)
+    }
+
+    _rowsToRaw(rows) {
+        return rows.map((row) => this._rowToRaw(row))
+    }
+
+    _getPwmFormData() {
+        return this._rowsToRaw(this.pwmDraft)
+    }
+
+    _normalizeDraftFailsafe() {
+        let changed = false
+        const normalized = this.pwmDraft.map((row) => {
+            const failsafe = this._clampFailsafe(row.failsafe)
+            if (failsafe !== Number(row.failsafe)) {
+                changed = true
+                return { ...row, failsafe }
             }
+            return row
+        })
+
+        if (changed) {
+            this.pwmDraft = normalized
         }
-    }
 
-    _onFormEdited() {
-        this.requestUpdate()
-    }
-
-    _getPwmFormData(normalizeFields = false) {
-        let ch = 0
-        let inField
-        const outData = []
-        while (inField = this._byId(`pwm_${ch}_ch`)) {
-            const inChannel = inField.value
-            const mode = this._byId(`pwm_${ch}_mode`)?.value
-            const invert = this._byId(`pwm_${ch}_inv`)?.checked ? 1 : 0
-            const stretch = this._byId(`pwm_${ch}_stretch`)?.checked ? 1 : 0
-            const failsafeField = this._byId(`pwm_${ch}_fs`)
-            const failsafeModeField = this._byId(`pwm_${ch}_fsmode`)
-            if (!mode || !failsafeField || !failsafeModeField) break
-            let failsafe = failsafeField.value
-            if (failsafe > 2523) failsafe = 2523
-            if (failsafe < 476) failsafe = 476
-            if (normalizeFields) failsafeField.value = failsafe
-            let failsafeMode = failsafeModeField.value
-
-            const raw = (failsafeMode << 22) | (stretch << 20) | (mode << 16) | (invert << 15) | (inChannel << 11) | (failsafe - 476)
-            // console.log(`PWM ${ch} mode=${mode} input=${inChannel} fs=${failsafe} fsmode=${failsafeMode} inv=${invert} stretch=${stretch} raw=${raw}`)
-            outData.push(raw)
-            ++ch
-        }
-        return outData
+        return normalized
     }
 
     _savePwmConfig(e) {
         e.preventDefault()
-        const data = this._getPwmFormData(true)
-        saveConfig({'pwm': data}, () => this.requestUpdate())
+        const normalizedDraft = this._normalizeDraftFailsafe()
+        const data = this._rowsToRaw(normalizedDraft)
+        saveConfig({ pwm: data }, () => this.requestUpdate())
     }
 
     checkChanged() {
@@ -379,5 +427,4 @@ class ConnectionsPanel extends EwfElement {
         }
         return false
     }
-
 }
