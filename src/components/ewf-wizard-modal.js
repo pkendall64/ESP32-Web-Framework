@@ -2,7 +2,6 @@ import { css, html, nothing } from 'lit'
 import { customElement, property, state } from 'lit/decorators.js'
 
 import { EwfModal } from './ewf-modal.js'
-import './icon.js'
 
 const WIZARD_MODAL_STYLES = css`
   .ewf-modal-frame.wizard {
@@ -71,7 +70,7 @@ export class EwfWizardModal extends EwfModal {
   static styles = [EwfModal.styles, WIZARD_MODAL_STYLES]
 
   @property({ type: String }) accessor title = ''
-  @property({ type: String }) accessor icon = ''
+  @property({ attribute: false }) accessor icon = null
   @property({ attribute: false }) accessor steps = []
   @property({ attribute: false }) accessor initialStep = undefined
   @state() accessor currentStepId = undefined
@@ -98,7 +97,7 @@ export class EwfWizardModal extends EwfModal {
       headerContent: html`
         <div class="wizard-title-row">
           ${this.icon
-            ? html`<ewf-icon class="wizard-title-icon" name=${this.icon} aria-hidden="true"></ewf-icon>`
+            ? html`<span class="wizard-title-icon" aria-hidden="true">${this.icon}</span>`
             : null}
           <div class="wizard-title mui--text-title">${this.title}</div>
         </div>

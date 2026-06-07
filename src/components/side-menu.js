@@ -4,7 +4,6 @@ import {customElement, state} from "lit/decorators.js"
 import {hideLoadingOverlay, showLoadingOverlay} from "../utils/feedback.js";
 import {APP_MENU} from "../app-menu/app-menu.js";
 import {EwfElement} from "./ewf-element.js";
-import "./icon.js"
 
 @customElement('side-menu')
 class SideMenu extends EwfElement {
@@ -55,8 +54,21 @@ class SideMenu extends EwfElement {
             border-color: transparent #2196F3 transparent transparent;
         }
 
-        ewf-icon {
+        .menu-icon {
             margin-right: 20px;
+            width: 1.5em;
+            height: 1.5em;
+            line-height: 0;
+            color: currentColor;
+            flex: none;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .menu-icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
         }
     `
 
@@ -82,12 +94,12 @@ class SideMenu extends EwfElement {
     }
 
     _generateMenuItem(item) {
-        return Object.entries(item).map(x => {
-            if (x[1].enabled === undefined || x[1]?.enabled()) {
+        return Object.entries(item).map(([route, menuEntry]) => {
+            if (menuEntry.enabled === undefined || menuEntry?.enabled()) {
                 return html`
                     <li>
-                        <a id="menu-${x[0]}" href="#${x[0]}" class="${this.activeMenu === x[0] ? 'active' : ''}">
-                        <ewf-icon class="mui--align-middle" name="${x[0]}" aria-hidden="true"></ewf-icon>${x[1].label}
+                        <a id="menu-${route}" href="#${route}" class="${this.activeMenu === route ? 'active' : ''}">
+                            ${menuEntry.icon ? html`<span class="menu-icon mui--align-middle" aria-hidden="true">${menuEntry.icon}</span>` : ''}${menuEntry.label}
                         </a>
                     </li>`
             }
@@ -111,7 +123,9 @@ class SideMenu extends EwfElement {
     }
 
     showPanel(route) {
-        return this._getMenuEntry(route, APP_MENU)?.panel
+        const menuEntry = this._getMenuEntry(route, APP_MENU)
+        const panel = menuEntry?.panel
+        return typeof panel === 'function' ? panel(menuEntry) : panel
     }
 
     ensureLoadedForRoute(route) {

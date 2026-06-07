@@ -1,5 +1,5 @@
 import { html } from "lit"
-import {customElement, state} from "lit/decorators.js"
+import {customElement, property, state} from "lit/decorators.js"
 import {post, showAlert, saveJSONWithReboot} from "../utils/feedback.js"
 import {loadHardware, setHardwareState} from "../app-state/state.js"
 import { EwfElement } from "../components/ewf-element.js"
@@ -204,6 +204,7 @@ class VoltageCalibrationPanel extends EwfElement {
     @state() accessor result = null
     @state() accessor error = ''
     @state() accessor sourceReadings = {}
+    @property({ attribute: false }) accessor menuEntry = null
 
     sourceReadingsLoadPromise = null
 
@@ -273,7 +274,7 @@ class VoltageCalibrationPanel extends EwfElement {
         return html`
             <ewf-wizard-modal
                 .title=${`${this.selectedSource?.label} Calibration`}
-                icon="voltage"
+                .icon=${this.menuEntry?.icon || null}
                 .steps=${this._getWizardSteps()}
                 .initialStep=${STEP_HIGH}
                 @wizard-close=${this._resetWizard}
