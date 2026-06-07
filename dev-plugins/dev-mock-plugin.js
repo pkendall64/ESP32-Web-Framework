@@ -255,6 +255,7 @@ export function devMockPlugin() {
                     if (networkQueryCount <= 3) {
                         return sendStatus(res, 204)
                     }
+                    networkQueryCount = 0
                     return sendJSON(res, ['ExpressLRS TX', 'MockHomeWiFi', 'OfficeNet'])
                 }
                 if (method === 'POST' && (url === '/options' || url === '/options.json')) {

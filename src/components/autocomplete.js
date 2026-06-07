@@ -10,6 +10,7 @@ export class EwfAutocomplete extends EwfElement {
     @property() accessor placeholder = undefined
     @property() accessor label = undefined
     @property() accessor options = undefined
+    @property({ type: Boolean, attribute: 'allow-refresh' }) accessor allowRefresh = false
     @query('#field') accessor field
 
     @state() accessor showLoader = true
@@ -17,11 +18,21 @@ export class EwfAutocomplete extends EwfElement {
     _internals = null
 
     autocompleteCleanup = null
+    retryTimer = null
+    loadVersion = 0
 
     static styles = css`
         .autocomplete {
             position: relative;
-            /*display: inline-block;*/ /*PAK check auto complete*/
+        }
+
+        .refresh-button {
+            position: absolute;
+            right: 1px;
+            top: 50%;
+            border: none;
+            background: transparent;
+            padding: 0;
         }
 
         .autocomplete-items {
@@ -57,7 +68,6 @@ export class EwfAutocomplete extends EwfElement {
 
     constructor() {
         super()
-        this._getOptions = this._getOptions.bind(this)
         this._internals = this.attachInternals()
     }
 
@@ -65,6 +75,17 @@ export class EwfAutocomplete extends EwfElement {
         return html`
             <div class="autocomplete mui-textfield" style="position:relative;">
                 <div style="display: ${this.showLoader ? 'block' : 'none'};" class="loader"></div>
+                ${this.allowRefresh && !this.showLoader
+                    ? html`<button
+                        type="button"
+                        class="refresh-button"
+                        @click=${this._refreshOptions}
+                        title="Refresh options"
+                        aria-label="Refresh options"
+                    >
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12,2.99a9.03,9.03,0,0,1,6.36,2.65L15.986,8.014h5.83a1.146,1.146,0,0,0,1.146-1.146V1.038L20.471,3.529A11.98,11.98,0,0,0,0,12H2.99A9.02,9.02,0,0,1,12,2.99Z"/><path d="M21.01,12A8.994,8.994,0,0,1,5.64,18.36l2.374-2.374H1.993a.956.956,0,0,0-.955.955v6.021l2.491-2.491A11.98,11.98,0,0,0,24,12Z"/></svg>
+                    </button>`
+                    : null}
                 <input id="field" type="text" placeholder="${this.placeholder}" autocomplete="off"
                        .value="${this.value}"
                        @input="${this._dispatchChange}"
@@ -76,16 +97,25 @@ export class EwfAutocomplete extends EwfElement {
 
     disconnectedCallback() {
         this.running = false
+        this._clearRetryTimer()
         this.autocompleteCleanup?.()
         this.autocompleteCleanup = null
         super.disconnectedCallback()
     }
 
     updated(changedProperties) {
-        if (!this.running) this._getOptions()
-        this.running = true
         if (changedProperties.has('value')) {
             this._internals.setFormValue(this.value)
+        }
+
+        if (!this.running) {
+            this.running = true
+            this._startOptionsLoad()
+            return
+        }
+
+        if (changedProperties.has('options')) {
+            this._startOptionsLoad()
         }
     }
 
@@ -98,22 +128,55 @@ export class EwfAutocomplete extends EwfElement {
         }))
     }
 
-    _getOptions() {
+    _clearRetryTimer() {
+        if (this.retryTimer) {
+            clearTimeout(this.retryTimer)
+            this.retryTimer = null
+        }
+    }
+
+    _scheduleRetry(version) {
+        this._clearRetryTimer()
+        this.retryTimer = setTimeout(() => {
+            this._getOptions(version)
+        }, 2000)
+    }
+
+    _startOptionsLoad() {
+        this.showLoader = true
+        this.loadVersion += 1
+        const version = this.loadVersion
+        this._clearRetryTimer()
+        this.autocompleteCleanup?.()
+        this.autocompleteCleanup = null
+        this._getOptions(version)
+    }
+
+    _refreshOptions(e) {
+        e.preventDefault()
+        if (this.showLoader) return
+        this._startOptionsLoad()
+    }
+
+    _getOptions(version = this.loadVersion) {
+        if (version !== this.loadVersion || !this.isConnected) return
+
         if (typeof this.options !== 'function') {
             this.showLoader = false
             return
         }
 
         this.options((values) => {
-            if (!this.isConnected || !this.running) {
+            if (!this.isConnected || version !== this.loadVersion) {
                 return
             }
 
             if (values) {
+                this._clearRetryTimer()
                 this.showLoader = false
                 this._autocomplete(this.field, values)
             } else {
-                setTimeout(this._getOptions, 2000)
+                this._scheduleRetry(version)
             }
         })
     }
