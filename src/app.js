@@ -237,18 +237,26 @@ export class App extends LitElement {
             this.setActiveMenu(route)
             return this.closeSidedrawer().then(() => this.sideMenuEl?.ensureLoadedForRoute(route)).then(() => {
                 let rendered = false
-                return this.runWithSettingsRetry('Loading panel data...', () => {
-                    return (rendered || !this.currentRoute
-                        ? Promise.resolve()
-                        : this.waitForElementTransition(this.mainEl, () => this.mainEl.classList.add('route-fade-out')))
-                        .then(() => rendered || (this.currentRoute = route) && this.updateComplete)
-                        .then(() => rendered || (rendered = true) && this.animateMainIn())
-                        .then(() => this.mainEl?.firstElementChild?.pageReady?.())
-                        .then(() => {
+                return (rendered || !this.currentRoute
+                    ? Promise.resolve()
+                    : this.waitForElementTransition(this.mainEl, () => this.mainEl.classList.add('route-fade-out')))
+                    .then(() => rendered || (this.currentRoute = route) && this.updateComplete)
+                    .then(() => rendered || (rendered = true) && this.animateMainIn())
+                    .then(() => {
+                        const panelEl = this.mainEl?.firstElementChild
+                        if (typeof panelEl?.pageReady !== 'function') {
                             this.scrollMainToTop()
                             return true
-                        })
-                })
+                        }
+
+                        return this.runWithSettingsRetry('Loading panel data...', () => panelEl.pageReady())
+                            .then((loaded) => {
+                                if (loaded) {
+                                    this.scrollMainToTop()
+                                }
+                                return loaded
+                            })
+                    })
             })
         })
     }
