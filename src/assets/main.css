@@ -211,3 +211,23 @@ button {
     }
 }
 
+.error-bg {
+    background: #d85261;
+}
+
+.success-bg {
+    background: #2dd284;
+}
+
+.warning-bg {
+    background: #fada5e;
+}
+
+.question-bg {
+    background: #779ecb;
+}
+
+.info-bg {
+    background: #88cef7;
+}
+

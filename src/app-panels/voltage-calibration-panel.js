@@ -1,8 +1,8 @@
-import {html} from "lit"
+import { css, html } from "lit"
 import {customElement, state} from "lit/decorators.js"
 import {post, showAlert, saveJSONWithReboot} from "../utils/feedback.js"
 import {loadHardware, setHardwareState} from "../app-state/state.js"
-import {EwfElement} from "../components/ewf-element.js";
+import { EwfModal } from "../components/ewf-modal.js"
 import "../components/icon.js"
 
 let VOLTAGE_SOURCE_DEFS
@@ -191,7 +191,62 @@ class SerializedSampleQueue {
 }
 
 @customElement('voltage-calibration-panel')
-class VoltageCalibrationPanel extends EwfElement {
+class VoltageCalibrationPanel extends EwfModal {
+    static styles = [EwfModal.styles, css`
+        .ewf-modal-frame.wizard {
+            width: min(760px, 100%);
+            max-height: calc(100vh - 32px);
+            min-height: auto;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .ewf-modal-frame.wizard .ewf-modal-header {
+            height: auto;
+            min-height: 96px;
+            position: relative;
+            align-items: center;
+            padding: 0 16px 0 24px;
+            background: linear-gradient(45deg, #9dc66b 5%, #4fa49a 30%, #4361c2);
+            color: #fff;
+        }
+
+        .ewf-modal-frame.wizard .wizard-title-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            padding-right: 32px;
+        }
+
+        .ewf-modal-frame.wizard .wizard-title-icon {
+            width: 20px;
+            height: 20px;
+            flex: none;
+        }
+
+        .wizard-title {
+            color: inherit;
+            padding: 0;
+            margin: 0;
+            text-align: left;
+            align-self: auto;
+        }
+
+        .ewf-modal-frame.wizard .ewf-modal-close {
+            color: #fffb;
+            margin: 0;
+            position: absolute;
+            top: 8px;
+            right: 8px;
+        }
+
+        .ewf-modal-frame.wizard .ewf-modal-body {
+            text-align: left;
+        }
+    `]
+
     @state() accessor sources = []
     @state() accessor selectedSource = null
     @state() accessor step = STEP_HIGH
@@ -269,28 +324,24 @@ class VoltageCalibrationPanel extends EwfElement {
     }
 
     _renderWizard() {
-        return html`
-            <div class="alert-wrapper" @click=${this._resetWizard}>
-                <div class="alert-frame wizard" @click=${(e) => e.stopPropagation()}>
-                    <div class="alert-header">
-                            <div class="alert-title-row">
-                                <ewf-icon class="alert-title-icon" name="voltage" aria-hidden="true"></ewf-icon>
-                                <div class="wizard-title mui--text-title">${this.selectedSource?.label} Calibration</div>
-                            </div>
-                        <span class="alert-close" @click=${this._resetWizard}>X</span>
-                    </div>
-                    <div class="alert-body">
-                        ${this.error && this.selectedSource ? html`<div class="mui-panel error-bg">${this.error}</div>` : ''}
-                        ${this.step === STEP_REVIEW && this.liveSample ? html`
-                            <div class="mui-panel info-bg">
-                                <div class="mui--text-headline">Live Voltage: <strong>${formatLiveVoltage(this.liveSample, this.result, this.selectedSource)}</strong></div>
-                            </div>
-                        ` : ''}
-                        ${this._renderWizardStep()}
-                    </div>
+        return this.renderModal({
+            frameClass: 'wizard',
+            headerContent: html`
+                <div class="wizard-title-row">
+                    <ewf-icon class="wizard-title-icon" name="voltage" aria-hidden="true"></ewf-icon>
+                    <div class="wizard-title mui--text-title">${this.selectedSource?.label} Calibration</div>
                 </div>
-            </div>
-        `
+            `,
+            bodyContent: html`
+                ${this.error && this.selectedSource ? html`<div class="mui-panel error-bg">${this.error}</div>` : ''}
+                ${this.step === STEP_REVIEW && this.liveSample ? html`
+                    <div class="mui-panel info-bg">
+                        <div class="mui--text-headline">Live Voltage: <strong>${formatLiveVoltage(this.liveSample, this.result, this.selectedSource)}</strong></div>
+                    </div>
+                ` : ''}
+                ${this._renderWizardStep()}
+            `,
+        })
     }
 
     _renderPointStep(title, targetMv, value, setValue, capture, buttonLabel) {
@@ -394,6 +445,16 @@ class VoltageCalibrationPanel extends EwfElement {
         } finally {
             this.loading = false
         }
+    }
+
+    onBackdropClick = (event) => {
+        event?.stopPropagation?.()
+        this._resetWizard()
+    }
+
+    onCloseClick = (event) => {
+        event?.stopPropagation?.()
+        this._resetWizard()
     }
 
     _resetWizard = () => {
