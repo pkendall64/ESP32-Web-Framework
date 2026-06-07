@@ -37,6 +37,12 @@ class SideMenu extends EwfElement {
             text-decoration: none;
         }
 
+        a:focus,
+        a:focus-visible {
+            text-decoration: none;
+            outline: none;
+        }
+
         a.active {
             background-color: #FAFAFA;
             position: relative;

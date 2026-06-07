@@ -6,6 +6,7 @@ import { cssTreeShakePlugin } from './build-plugins/css-tree-shake-plugin.js'
 import { htmlFeatureBlocksPlugin } from './build-plugins/feature-blocks-plugin.js'
 import { inlineStaticHtmlAssetsPlugin } from './build-plugins/inline-static-html-assets-plugin.js'
 import { viteEsp32HeaderPlugin } from './build-plugins/esp32-header-plugin.js'
+import { devInlineSharedCssPlugin } from './dev-plugins/dev-inline-shared-css-plugin.js'
 import { devMockPlugin } from './dev-plugins/dev-mock-plugin.js'
 import { devProxyPlugin } from './dev-plugins/dev-proxy-plugin.js'
 
@@ -38,6 +39,7 @@ export default defineConfig(({ command, mode }) => {
       babelDecoratorsPlugin(),
       ...(command === 'serve'
         ? [
+            devInlineSharedCssPlugin(),
             env.WF_PROXY_TARGET
               ? devProxyPlugin({ target: env.WF_PROXY_TARGET })
               : devMockPlugin()
