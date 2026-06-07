@@ -71,10 +71,6 @@ export class EwfAlertDialog extends EwfModal {
   @property({ type: String }) accessor confirmText = 'OK'
   @property({ type: String }) accessor cancelText = 'Cancel'
 
-  onBackdropClick = (event) => {
-    this.#onResolve(event)
-  }
-
   onCloseClick = (event) => {
     this.#onResolve(event)
   }

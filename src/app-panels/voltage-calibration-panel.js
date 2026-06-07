@@ -272,9 +272,12 @@ class VoltageCalibrationPanel extends EwfElement {
     _renderWizard() {
         return html`
             <ewf-wizard-modal
-                title="${this.selectedSource?.label} Calibration"
+                .title=${`${this.selectedSource?.label} Calibration`}
                 icon="voltage"
+                .steps=${this._getWizardSteps()}
+                .initialStep=${STEP_HIGH}
                 @wizard-close=${this._resetWizard}
+                @wizard-step-change=${this._onWizardStepChange}
             >
                 ${this.error && this.selectedSource ? html`<div class="mui-panel error-bg">${this.error}</div>` : ''}
                 ${this.step === STEP_REVIEW && this.liveSample ? html`
@@ -282,12 +285,11 @@ class VoltageCalibrationPanel extends EwfElement {
                         <div class="mui--text-headline">Live Voltage: <strong>${formatLiveVoltage(this.liveSample, this.result, this.selectedSource)}</strong></div>
                     </div>
                 ` : ''}
-                ${this._renderWizardStep()}
             </ewf-wizard-modal>
         `
     }
 
-    _renderPointStep(title, targetMv, value, setValue, capture, buttonLabel) {
+    _renderPointStepContent(title, targetMv, value, setValue) {
         return html`
             <div class="mui-panel">
                 <div class="mui--text-title">${title}</div>
@@ -296,53 +298,104 @@ class VoltageCalibrationPanel extends EwfElement {
                     <input type="number" .value=${value} @input=${setValue} />
                     <label>Known voltage (mV)</label>
                 </div>
-                <button class="mui-btn mui-btn--primary" ?disabled=${this.loading || !value} @click=${capture}>${buttonLabel}</button>
             </div>
         `
     }
 
-    _renderWizardStep() {
-        switch (this.step) {
-            case STEP_HIGH:
-                return this._renderPointStep(
+    _getWizardSteps() {
+        return [
+            {
+                id: STEP_HIGH,
+                nextStep: STEP_LOW,
+                content: () => this._renderPointStepContent(
                     '1. High Voltage',
                     this.selectedSource?.calMax,
                     this.highVoltage,
                     (e) => this.highVoltage = e.target.value,
-                    this._captureHigh,
-                    'Capture High'
-                )
-            case STEP_LOW:
-                return this._renderPointStep(
+                ),
+                buttons: [
+                    {
+                        id: 'capture-high',
+                        label: 'Capture High',
+                        variant: 'primary',
+                        disabled: () => this.loading || !this.highVoltage,
+                        action: this._captureHigh,
+                    },
+                ],
+            },
+            {
+                id: STEP_LOW,
+                nextStep: STEP_DISCONNECTED,
+                content: () => this._renderPointStepContent(
                     '2. Low Voltage',
                     this.selectedSource?.calMin,
                     this.lowVoltage,
                     (e) => this.lowVoltage = e.target.value,
-                    this._captureLow,
-                    'Capture Low'
-                )
-            case STEP_DISCONNECTED:
-                return html`
+                ),
+                buttons: [
+                    {
+                        id: 'capture-low',
+                        label: 'Capture Low',
+                        variant: 'primary',
+                        disabled: () => this.loading || !this.lowVoltage,
+                        action: this._captureLow,
+                    },
+                ],
+            },
+            {
+                id: STEP_DISCONNECTED,
+                nextStep: () => (this.result ? STEP_REVIEW : undefined),
+                content: () => html`
                     <div class="mui-panel">
                         <div class="mui--text-title">3. No Voltage</div>
                         <p>Disconnect the source and capture the idle reading, or skip if it is always present.</p>
-                        <button class="mui-btn mui-btn--primary" ?disabled=${this.loading} @click=${() => this._captureDisconnected(false)}>Capture</button>
-                        <button class="mui-btn" ?disabled=${this.loading} @click=${() => this._captureDisconnected(true)}>Skip</button>
                     </div>
-                `
-            case STEP_REVIEW:
-                return html`
-                    <div class="mui-panel">
-                        <div class="mui--text-title">4. Review</div>
-                        <p>Offset ${this.result.offset}, scale ${this.result.scale}, no-reading ${this.result.noReading}</p>
-                        <p>Fit error: low ${this.result.lowErrorMv}mV, high ${this.result.highErrorMv}mV</p>
-                        <p>Reconnect or adjust the PSU and confirm the live reading before saving.</p>
-                        <button class="mui-btn mui-btn--primary" @click=${this._save}>Save Calibration</button>
-                    </div>
-                `
-            default:
-                return ''
-        }
+                `,
+                buttons: [
+                    {
+                        id: 'capture-disconnected',
+                        label: 'Capture',
+                        variant: 'primary',
+                        disabled: () => this.loading || !this.result,
+                        action: () => this._captureDisconnected(false),
+                    },
+                    {
+                        id: 'skip-disconnected',
+                        label: 'Skip',
+                        disabled: () => this.loading || !this.result,
+                        action: () => this._captureDisconnected(true),
+                    },
+                ],
+            },
+            {
+                id: STEP_REVIEW,
+                content: () => {
+                    const review = this.result
+                    if (!review) {
+                        return html`
+                            <div class="mui-panel warning-bg">Calibration result unavailable. Repeat low/disconnected capture.</div>
+                        `
+                    }
+                    return html`
+                        <div class="mui-panel">
+                            <div class="mui--text-title">4. Review</div>
+                            <p>Offset ${review.offset}, scale ${review.scale}, no-reading ${review.noReading}</p>
+                            <p>Fit error: low ${review.lowErrorMv}mV, high ${review.highErrorMv}mV</p>
+                            <p>Reconnect or adjust the PSU and confirm the live reading before saving.</p>
+                        </div>
+                    `
+                },
+                buttons: [
+                    {
+                        id: 'save-calibration',
+                        label: 'Save Calibration',
+                        variant: 'primary',
+                        disabled: () => this.loading,
+                        action: this._save,
+                    },
+                ],
+            },
+        ]
     }
 
     async _loadSources() {
@@ -371,10 +424,14 @@ class VoltageCalibrationPanel extends EwfElement {
         this._startLivePolling(this.step)
     }
 
-    async _showStep(step) {
-        this.step = step
+    _onWizardStepChange = async (event) => {
+        const nextStep = event?.detail?.stepId
+        if (nextStep == null) {
+            return
+        }
+        this.step = nextStep
         await this.updateComplete
-        this._startLivePolling(step)
+        this._startLivePolling(nextStep)
     }
 
     async _runWizardAction(action) {
@@ -385,6 +442,7 @@ class VoltageCalibrationPanel extends EwfElement {
             await action()
         } catch (error) {
             this.error = error.message
+            throw error
         } finally {
             this.loading = false
         }
@@ -624,7 +682,6 @@ class VoltageCalibrationPanel extends EwfElement {
                     noReading
                 }
             }
-            await this._showStep(STEP_REVIEW)
         })
     }
 
@@ -632,7 +689,6 @@ class VoltageCalibrationPanel extends EwfElement {
         await this._runWizardAction(async () => {
             const lowCapture = await this._sampleCalibrationCandidates(STEP_LOW, this.highCapture?.viableAttens)
             this.result = this._computeCalibrationResult(lowCapture, this.highCapture)
-            await this._showStep(STEP_DISCONNECTED)
         })
     }
 
@@ -642,7 +698,6 @@ class VoltageCalibrationPanel extends EwfElement {
             if (!this.highCapture.viableAttens.length) {
                 throw new Error('All calibrated attenuations saturated at the high point')
             }
-            await this._showStep(STEP_LOW)
         })
     }
 

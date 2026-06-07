@@ -33,6 +33,7 @@ export class EwfModal extends EwfElement {
       overflow: hidden;
       position: fixed;
       inset: 0;
+      z-index: 9999;
       background: rgb(0, 0, 0, 0.3);
       backdrop-filter: blur(1px);
       box-sizing: border-box;
@@ -100,18 +101,9 @@ export class EwfModal extends EwfElement {
     }))
   }
 
-  onBackdropClick = (event) => {
-    event?.stopPropagation?.()
-    this.emitModalClose()
-  }
-
   onCloseClick = (event) => {
     event?.stopPropagation?.()
     this.emitModalClose()
-  }
-
-  onFrameClick = (event) => {
-    event?.stopPropagation?.()
   }
 
   renderModal({
@@ -125,8 +117,8 @@ export class EwfModal extends EwfElement {
     bodyContent = null,
   } = {}) {
     return html`
-      <div class="ewf-modal-wrapper ${wrapperClass}" @click=${this.onBackdropClick}>
-        <div class="ewf-modal-frame ${frameClass}" @click=${this.onFrameClick}>
+      <div class="ewf-modal-wrapper ${wrapperClass}">
+        <div class="ewf-modal-frame ${frameClass}">
           <div class="ewf-modal-header ${headerClass}">
             ${headerContent}
             ${showClose

@@ -1,5 +1,5 @@
-import { css, html } from 'lit'
-import { customElement, property } from 'lit/decorators.js'
+import { css, html, nothing } from 'lit'
+import { customElement, property, state } from 'lit/decorators.js'
 
 import { EwfModal } from './ewf-modal.js'
 import './icon.js'
@@ -57,6 +57,13 @@ const WIZARD_MODAL_STYLES = css`
   .ewf-modal-frame.wizard .ewf-modal-body {
     text-align: left;
   }
+
+  .wizard-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
 `
 
 @customElement('ewf-wizard-modal')
@@ -65,18 +72,27 @@ export class EwfWizardModal extends EwfModal {
 
   @property({ type: String }) accessor title = ''
   @property({ type: String }) accessor icon = ''
-
-  onBackdropClick = (event) => {
-    event?.stopPropagation?.()
-    this.#emitWizardClose()
-  }
+  @property({ attribute: false }) accessor steps = []
+  @property({ attribute: false }) accessor initialStep = undefined
+  @state() accessor currentStepId = undefined
+  @state() accessor runningButtonId = null
 
   onCloseClick = (event) => {
     event?.stopPropagation?.()
     this.#emitWizardClose()
   }
 
+  willUpdate(changedProperties) {
+    if (changedProperties.has('steps') || changedProperties.has('initialStep')) {
+      this.#ensureCurrentStep()
+    }
+  }
+
   render() {
+    const step = this.#getCurrentStep()
+    const stepContent = step ? this.#resolveStepContent(step) : nothing
+    const buttons = step?.buttons || []
+
     return this.renderModal({
       frameClass: 'wizard',
       headerContent: html`
@@ -87,12 +103,165 @@ export class EwfWizardModal extends EwfModal {
           <div class="wizard-title mui--text-title">${this.title}</div>
         </div>
       `,
-      bodyContent: html`<slot></slot>`,
+      bodyContent: html`
+        <slot></slot>
+        ${stepContent}
+        ${buttons.length
+          ? html`
+              <div class="wizard-buttons">
+                ${buttons.map((button) => this.#renderButton(button, step))}
+              </div>
+            `
+          : nothing}
+      `,
     })
+  }
+
+  #ensureCurrentStep() {
+    if (!this.steps?.length) {
+      this.currentStepId = undefined
+      return
+    }
+
+    if (this.#getCurrentStep()) {
+      return
+    }
+
+    const fallbackStepId =
+      this.#findStep(this.initialStep)?.id ?? this.steps[0].id
+    this.#goToStep(fallbackStepId, 'init')
+  }
+
+  #findStep(stepId) {
+    return this.steps?.find((step) => Object.is(step.id, stepId))
+  }
+
+  #getCurrentStep() {
+    return this.#findStep(this.currentStepId)
+  }
+
+  #resolveStepContent(step) {
+    if (typeof step.content === 'function') {
+      return step.content(this.#buildApi(step, null))
+    }
+    return step.content ?? nothing
+  }
+
+  #renderButton(button, step) {
+    const api = this.#buildApi(step, button)
+    const isDisabled = this.#isButtonDisabled(button, api)
+    const className = this.#buttonClassName(button)
+    const buttonId = button.id ?? button.label
+
+    return html`
+      <button
+        class=${className}
+        ?disabled=${isDisabled}
+        @click=${(event) => this.#onButtonClick(button, step, buttonId, event)}
+      >
+        ${button.label}
+      </button>
+    `
+  }
+
+  #buttonClassName(button) {
+    const variant = button.variant || 'default'
+    const classes = ['mui-btn']
+
+    if (variant === 'primary') classes.push('mui-btn--primary')
+    else if (variant === 'danger') classes.push('mui-btn--danger')
+
+    if (button.className) classes.push(button.className)
+
+    return classes.join(' ')
+  }
+
+  #isButtonDisabled(button, api) {
+    if (this.runningButtonId !== null) return true
+    if (typeof button.disabled === 'function') return !!button.disabled(api)
+    return !!button.disabled
+  }
+
+  async #onButtonClick(button, step, buttonId, event) {
+    event?.stopPropagation?.()
+    const api = this.#buildApi(step, button)
+
+    if (this.#isButtonDisabled(button, api)) {
+      return
+    }
+
+    this.runningButtonId = buttonId
+    try {
+      if (button.action) {
+        await button.action(api)
+      }
+
+      if (button.close) {
+        this.#emitWizardClose()
+        return
+      }
+
+      const nextStepId =
+        button.nextStep !== undefined
+          ? button.nextStep
+          : (typeof step.nextStep === 'function'
+            ? step.nextStep(api)
+            : step.nextStep)
+
+      if (nextStepId !== undefined) {
+        this.#goToStep(nextStepId, 'button')
+      }
+    } catch (error) {
+      this.dispatchEvent(new CustomEvent('wizard-action-error', {
+        detail: {
+          error,
+          stepId: step?.id,
+          buttonId: button?.id ?? button?.label,
+        },
+        bubbles: true,
+        composed: true,
+      }))
+    } finally {
+      this.runningButtonId = null
+    }
+  }
+
+  #goToStep(stepId, reason) {
+    const step = this.#findStep(stepId)
+    if (!step) {
+      return
+    }
+
+    const previousStepId = this.currentStepId
+    this.currentStepId = step.id
+
+    this.dispatchEvent(new CustomEvent('wizard-step-change', {
+      detail: {
+        stepId: step.id,
+        previousStepId,
+        reason,
+      },
+      bubbles: true,
+      composed: true,
+    }))
+  }
+
+  #buildApi(step, button) {
+    return {
+      stepId: step?.id,
+      buttonId: button?.id ?? button?.label,
+      goToStep: (stepId) => this.#goToStep(stepId, 'api'),
+      close: () => this.#emitWizardClose(),
+      requestUpdate: () => this.requestUpdate(),
+      host: this,
+    }
   }
 
   #emitWizardClose() {
     this.dispatchEvent(new CustomEvent('wizard-close', {
+      detail: {
+        stepId: this.currentStepId,
+      },
       bubbles: true,
       composed: true,
     }))
