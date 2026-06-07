@@ -20,13 +20,10 @@ function formatBytes(bytes) {
 // full tokens in static source scans, so keep them explicitly.
 const SAFELIST_TOKENS = new Set([
   'error-bg',
-  'error-btn',
+  'warning-bg',
   'info-bg',
-  'info-btn',
   'question-bg',
-  'question-btn',
   'success-bg',
-  'success-btn',
 ])
 
 function applySafelist(usedTokens) {

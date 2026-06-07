@@ -1,8 +1,5 @@
 import { css, html } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
-import { unsafeHTML } from 'lit/directives/unsafe-html.js'
-import { unsafeSVG } from 'lit/directives/unsafe-svg.js'
-
 import { getAlertIconSvg, resolveAlertType } from './alert-icons.js'
 import { EwfModal } from './ewf-modal.js'
 
@@ -36,28 +33,6 @@ const ALERT_DIALOG_STYLES = css`
     line-height: 1.6;
     align-self: center;
   }
-
-  .question-buttons {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-  }
-
-  .error-btn:hover {
-    background: #e5a4b4;
-  }
-
-  .success-btn:hover {
-    background: #6edaa4;
-  }
-
-  .info-btn:hover {
-    background: #c3e6fb;
-  }
-
-  .question-btn:hover {
-    background: #bacee4;
-  }
 `
 
 @customElement('ewf-alert-dialog')
@@ -80,21 +55,21 @@ export class EwfAlertDialog extends EwfModal {
 
     return this.renderModal({
       headerClass: `${type}-bg`,
-      headerContent: unsafeSVG(getAlertIconSvg(type)),
+      headerContent: getAlertIconSvg(type),
       bodyContent: html`
         <span class="alert-title">${this.title}</span>
-        <span class="alert-message">${unsafeHTML(String(this.message || ''))}</span>
+        <span class="alert-message">${this.message || ''}</span>
         ${type === 'question'
           ? html`
-              <div class="question-buttons">
+              <div>
                 <button
-                  class="confirm-button error-bg error-btn mui-btn mui-btn--danger"
+                  class="confirm-button mui-btn mui-btn--danger"
                   @click=${this.#onConfirm}
                 >
                   ${this.confirmText}
                 </button>
                 <button
-                  class="cancel-button question-bg question-btn mui-btn"
+                  class="cancel-button mui-btn"
                   @click=${this.#onResolve}
                 >
                   ${this.cancelText}
@@ -102,7 +77,7 @@ export class EwfAlertDialog extends EwfModal {
               </div>
             `
           : html`
-              <button class="alert-button ${type}-bg ${type}-btn mui-btn mui-btn--primary" @click=${this.#onResolve}>
+              <button class="alert-button mui-btn mui-btn--primary" @click=${this.#onResolve}>
                 ${this.buttonText}
               </button>
             `}
