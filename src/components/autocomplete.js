@@ -13,8 +13,8 @@ export class EwfAutocomplete extends EwfElement {
     @query('#field') accessor field
 
     @state() accessor showLoader = true
-    @state() accessor running = false
-    @state() accessor _internals
+    running = false
+    _internals = null
 
     autocompleteCleanup = null
 
@@ -99,13 +99,21 @@ export class EwfAutocomplete extends EwfElement {
     }
 
     _getOptions() {
-        const self = this
+        if (typeof this.options !== 'function') {
+            this.showLoader = false
+            return
+        }
+
         this.options((values) => {
+            if (!this.isConnected || !this.running) {
+                return
+            }
+
             if (values) {
-                self.showLoader = false
-                self._autocomplete(self.field, values)
+                this.showLoader = false
+                this._autocomplete(this.field, values)
             } else {
-                setTimeout(self._getOptions, 2000)
+                setTimeout(this._getOptions, 2000)
             }
         })
     }
