@@ -1,8 +1,8 @@
 import { html } from 'lit'
 import { customElement, state } from 'lit/decorators.js'
-import { loadJSON, post } from '../utils/feedback.js'
-import { elrsState } from '../app-state/state.js'
-import { EwfElement } from '../components/ewf-element.js'
+import { loadJSON, post } from '../../utils/feedback.js'
+import { elrsState } from '../state.js'
+import { EwfElement } from '../../components/ewf-element.js'
 
 @customElement('continuous-wave')
 export class ContinuousWave extends EwfElement {

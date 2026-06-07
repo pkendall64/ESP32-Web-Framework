@@ -1,8 +1,8 @@
 import {html} from "lit"
 import {customElement, query, state} from "lit/decorators.js"
-import {elrsState, saveConfig, saveOptions} from "../app-state/state.js"
+import {elrsState, saveConfig, saveOptions} from "../state.js"
 import {calcMD5} from "./md5.js"
-import {EwfElement} from "../components/ewf-element.js";
+import {EwfElement} from "../../components/ewf-element.js";
 
 @customElement('binding-panel')
 class BindingPanel extends EwfElement {

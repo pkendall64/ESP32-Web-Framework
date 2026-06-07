@@ -1,9 +1,9 @@
 import { html } from 'lit'
 import { customElement, state } from 'lit/decorators.js'
-import '../components/filedrag.js'
-import {loadJSON, post, postWithFeedback, showAlert} from "../utils/feedback.js"
-import {overlay} from '../utils/overlay.js'
-import {EwfElement} from "../components/ewf-element.js";
+import '../../components/filedrag.js'
+import {loadJSON, post, postWithFeedback, showAlert} from "../../utils/feedback.js"
+import {overlay} from '../../utils/overlay.js'
+import {EwfElement} from "../../components/ewf-element.js";
 
 @customElement('lr1121-updater')
 export class LR1121Updater extends EwfElement {

@@ -1,8 +1,8 @@
 import { css, html } from 'lit'
 import { customElement, state } from 'lit/decorators.js'
-import { elrsState, saveConfig } from '../app-state/state.js'
-import { postWithFeedback } from '../utils/feedback.js'
-import { EwfElement } from '../components/ewf-element.js'
+import { elrsState, saveConfig } from '../state.js'
+import { postWithFeedback } from '../../utils/feedback.js'
+import { EwfElement } from '../../components/ewf-element.js'
 
 export const PWM_MODE_SERIAL = 10
 export const PWM_MODE_SERIAL2RX = 14

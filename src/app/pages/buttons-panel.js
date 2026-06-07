@@ -1,9 +1,9 @@
 import {html} from "lit"
 import {customElement} from "lit/decorators.js"
-import {elrsState, saveConfig} from "../app-state/state.js"
-import {_renderOptions} from "../utils/libs.js"
-import {post} from "../utils/feedback.js"
-import {EwfElement} from "../components/ewf-element.js";
+import {elrsState, saveConfig} from "../state.js"
+import {_renderOptions} from "../../utils/libs.js"
+import {post} from "../../utils/feedback.js"
+import {EwfElement} from "../../components/ewf-element.js";
 
 const ACTION_OPTIONS = ['Unused', 'Increase Power', 'Go to VTX Band Menu', 'Go to VTX Channel Menu',
     'Send VTX Settings', 'Start WiFi', 'Send Bind Command', 'Start BLE Joystick']

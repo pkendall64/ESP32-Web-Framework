@@ -1,10 +1,10 @@
 import { css, html, nothing } from 'lit'
 import { customElement, query, state } from 'lit/decorators.js'
-import {loadJSON, postWithFeedback, saveJSONWithReboot} from '../utils/feedback.js'
-import '../components/filedrag.js'
+import {loadJSON, postWithFeedback, saveJSONWithReboot} from '../../utils/feedback.js'
+import '../../components/filedrag.js'
 import HARDWARE_SCHEMA from './hardware-schema.js'
-import {_arrayInput, _floatInput, _intInput, _uintInput} from "../utils/libs.js"
-import {EwfElement} from "../components/ewf-element.js";
+import {_arrayInput, _floatInput, _intInput, _uintInput} from "../../utils/libs.js"
+import {EwfElement} from "../../components/ewf-element.js";
 
 @customElement('hardware-layout')
 export class HardwareLayout extends EwfElement {

@@ -1,8 +1,8 @@
 import { html } from 'lit'
 import { customElement, state } from 'lit/decorators.js'
-import '../components/filedrag.js'
-import { post, showAlert, showConfirm } from '../utils/feedback.js'
-import { EwfElement } from '../components/ewf-element.js'
+import '../../components/filedrag.js'
+import { post, showAlert, showConfirm } from '../../utils/feedback.js'
+import { EwfElement } from '../../components/ewf-element.js'
 
 @customElement('update-panel')
 class UpdatePanel extends EwfElement {

@@ -1,9 +1,9 @@
 import { html } from "lit"
 import {customElement, property, state} from "lit/decorators.js"
-import {post, showAlert, saveJSONWithReboot} from "../utils/feedback.js"
-import {loadHardware, setHardwareState} from "../app-state/state.js"
-import { EwfElement } from "../components/ewf-element.js"
-import "../components/ewf-wizard-modal.js"
+import {post, showAlert, saveJSONWithReboot} from "../../utils/feedback.js"
+import {loadHardware, setHardwareState} from "../state.js"
+import { EwfElement } from "../../components/ewf-element.js"
+import "../../components/ewf-wizard-modal.js"
 
 let VOLTAGE_SOURCE_DEFS
 let CALIBRATION_ATTENUATIONS

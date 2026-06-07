@@ -1,6 +1,6 @@
-import "../app-panels/info-panel.js"
 import { html, svg } from "lit"
-import { elrsState } from "../app-state/state.js"
+import { elrsState } from "./state.js"
+import "./pages/info-panel.js"
 
 let OPTIONS_PANEL
 // FEATURE:IS_TX

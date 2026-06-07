@@ -32,15 +32,6 @@ button {
     background-image: linear-gradient(45deg, #9dc66b 5%, #4fa49a 30%, #4361c2);
 }
 
-.app-header-meta {
-    padding-left: 15px;
-}
-
-.product-branding {
-    margin-top: 8px;
-    margin-bottom: 8px;
-}
-
 .badge {
     color: white;
     padding: 4px 8px;

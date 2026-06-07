@@ -1,9 +1,9 @@
 import {html} from "lit"
 import {customElement, state} from "lit/decorators.js"
-import {_renderOptions, _uintInput} from "../utils/libs.js"
-import {elrsState, saveOptionsAndConfig} from "../app-state/state.js"
-import {postWithFeedback} from "../utils/feedback.js"
-import {EwfElement} from "../components/ewf-element.js";
+import {_renderOptions, _uintInput} from "../../utils/libs.js"
+import {elrsState, saveOptionsAndConfig} from "../state.js"
+import {postWithFeedback} from "../../utils/feedback.js"
+import {EwfElement} from "../../components/ewf-element.js";
 
 @customElement('rx-options-panel')
 class RxOptionsPanel extends EwfElement {
