@@ -136,12 +136,14 @@ class SideMenu extends EwfElement {
 
     ensureLoadedForRoute(route) {
         const group = this._getMenuEntry(route, APP_MENU).group
-        if (group && !this.loaded.find(x => x.value === group)) {
+        if (group && !this.loaded.includes(group)) {
             return showLoadingOverlay('Loading...')
                 .then(() => import((`../app/${group}-imports.js`)))
+                .then(() => {
+                    this.loaded.push(group)
+                })
                 .finally(() => {
                     hideLoadingOverlay()
-                    this.loaded.push(group)
                 })
         }
         return Promise.resolve()

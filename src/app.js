@@ -27,6 +27,8 @@ export class App extends LitElement {
     // Track the currently rendered route so we can restore it when a page blocks navigation
     @state() accessor currentRoute = null
 
+    lazyLoadConfirmOpen = false
+
     // Core component setup and rendering
     constructor() {
         super()
@@ -208,6 +210,32 @@ export class App extends LitElement {
         })
     }
 
+    async runWithLazyRouteRetry(operation) {
+        while (true) {
+            try {
+                return await operation()
+            } catch (error) {
+                if (error?.name !== 'TypeError') {
+                    throw error
+                }
+
+                if (this.lazyLoadConfirmOpen) {
+                    return false
+                }
+
+                this.lazyLoadConfirmOpen = true
+                try {
+                    const result = await showConfirm('Connection Lost', 'Failed to load page resources. Check the connection and try again.', 'Retry', 'Close')
+                    if (result !== 'confirm') {
+                        return false
+                    }
+                } finally {
+                    this.lazyLoadConfirmOpen = false
+                }
+            }
+        }
+    }
+
     // Route navigation orchestration
     renderRoute() {
         const route = (location.hash || '#info').replace('#', '')
@@ -235,29 +263,36 @@ export class App extends LitElement {
             }
 
             this.setActiveMenu(route)
-            return this.closeSidedrawer().then(() => this.sideMenuEl?.ensureLoadedForRoute(route)).then(() => {
-                let rendered = false
-                return (rendered || !this.currentRoute
-                    ? Promise.resolve()
-                    : this.waitForElementTransition(this.mainEl, () => this.mainEl.classList.add('route-fade-out')))
-                    .then(() => rendered || (this.currentRoute = route) && this.updateComplete)
-                    .then(() => rendered || (rendered = true) && this.animateMainIn())
-                    .then(() => {
-                        const panelEl = this.mainEl?.firstElementChild
-                        if (typeof panelEl?.pageReady !== 'function') {
-                            this.scrollMainToTop()
-                            return true
-                        }
+            return this.closeSidedrawer()
+                .then(() => this.runWithLazyRouteRetry(() => this.sideMenuEl?.ensureLoadedForRoute(route)))
+                .then((chunkLoaded) => {
+                    if (chunkLoaded === false) {
+                        this.setActiveMenu(this.currentRoute || route)
+                        return false
+                    }
 
-                        return this.runWithSettingsRetry('Loading panel data...', () => panelEl.pageReady())
-                            .then((loaded) => {
-                                if (loaded) {
-                                    this.scrollMainToTop()
-                                }
-                                return loaded
-                            })
-                    })
-            })
+                    let rendered = false
+                    return (rendered || !this.currentRoute
+                        ? Promise.resolve()
+                        : this.waitForElementTransition(this.mainEl, () => this.mainEl.classList.add('route-fade-out')))
+                        .then(() => rendered || (this.currentRoute = route) && this.updateComplete)
+                        .then(() => rendered || (rendered = true) && this.animateMainIn())
+                        .then(() => {
+                            const panelEl = this.mainEl?.firstElementChild
+                            if (typeof panelEl?.pageReady !== 'function') {
+                                this.scrollMainToTop()
+                                return true
+                            }
+
+                            return this.runWithSettingsRetry('Loading panel data...', () => panelEl.pageReady())
+                                .then((loaded) => {
+                                    if (loaded) {
+                                        this.scrollMainToTop()
+                                    }
+                                    return loaded
+                                })
+                        })
+                })
         })
     }
 

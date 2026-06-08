@@ -75,18 +75,17 @@ export function post(url, data, { headers = {}, timeoutMs = 0, onprogress, onloa
   const xhr = new XMLHttpRequest()
   if (timeoutMs > 0) xhr.timeout = timeoutMs
   if (onprogress) xhr.upload.addEventListener('progress', onprogress, false)
-  if (onerror) xhr.addEventListener('error', () => onerror(xhr), false)
-  if (onabort) xhr.addEventListener('abort', () => onabort(xhr), false)
-  if (ontimeout) xhr.addEventListener('timeout', () => ontimeout(xhr), false)
-  xhr.onreadystatechange = function () {
-    if (xhr.readyState === 4) {
-      if (xhr.status === 200) {
-        if (onload) onload(xhr)
-      } else {
-        if (onerror) onerror(xhr)
-      }
+  xhr.addEventListener('load', () => {
+    if (xhr.status === 200) {
+      onload?.()
+    } else {
+      onerror?.()
     }
-  }
+  }, false)
+  xhr.addEventListener('error', onerror, false)
+  xhr.addEventListener('abort', onabort, false)
+  xhr.addEventListener('timeout', ontimeout, false)
+
   xhr.open('POST', url, true)
   if ((typeof File !== 'undefined') && (data instanceof File)) {
     xhr.setRequestHeader('X-FileSize', data.size)
@@ -98,6 +97,7 @@ export function post(url, data, { headers = {}, timeoutMs = 0, onprogress, onloa
     xhr.send(formdata)
     return xhr
   }
+
   const isFormData = (typeof FormData !== 'undefined') && (data instanceof FormData)
   if (!isFormData) {
     // default to JSON unless caller supplied explicit Content-Type
