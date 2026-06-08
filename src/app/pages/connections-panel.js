@@ -80,7 +80,7 @@ class ConnectionsPanel extends EwfElement {
         this._initializeDraft()
     }
 
-    updated() {
+    updated(_) {
         if (!this.pwmDraft.length) {
             this._initializeDraft()
         }
@@ -99,32 +99,30 @@ class ConnectionsPanel extends EwfElement {
                 </div>
                 <div class="mui-panel connections-panel">
                     Set PWM output mode and failsafe positions.
-                    <form>
-                        <div class="mui-panel pwmpnl">
-                            <table class="pwmtbl mui-table">
-                                <thead>
-                                <tr>
-                                    <th class="fixed-column">Output</th><th class="mui--text-center fixed-column">Features</th><th>Mode</th><th>Input</th><th class="mui--text-center fixed-column">Invert</th><th class="mui--text-center fixed-column">Stretch</th><th class="mui--text-center fixed-column pwmitm">Failsafe Mode</th><th class="mui--text-center fixed-column pwmitm">Failsafe Pos</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                    ${this._renderConnectionPins()}
-                                </tbody>
-                            </table>
-                        </div>
-                        <div>
-                            <button class="mui-btn mui-btn--small mui-btn--primary"
-                                    ?disabled=${!this.checkChanged()}
-                                    @click="${this._savePwmConfig}">Save</button>
-                            ${elrsState.options.customised ? html`
-                                <button class="mui-btn mui-btn--small mui-btn--danger mui--pull-right"
-                                        @click="${postWithFeedback('Reset PWM Configuration', 'An error occurred resetting the configuration', '/reset?config', null)}"
-                                >
-                                    Reset to defaults
-                                </button>
-                            ` : ''}
-                        </div>
-                    </form>
+                    <div class="mui-panel pwmpnl">
+                        <table class="pwmtbl mui-table">
+                            <thead>
+                            <tr>
+                                <th class="fixed-column">Output</th><th class="mui--text-center fixed-column">Features</th><th>Mode</th><th>Input</th><th class="mui--text-center fixed-column">Invert</th><th class="mui--text-center fixed-column">Stretch</th><th class="mui--text-center fixed-column pwmitm">Failsafe Mode</th><th class="mui--text-center fixed-column pwmitm">Failsafe Pos</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                                ${this._renderConnectionPins()}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div>
+                        <button class="mui-btn mui-btn--small mui-btn--primary"
+                                ?disabled=${!this.checkChanged()}
+                                @click="${this._savePwmConfig}">Save</button>
+                        ${elrsState.options.customised ? html`
+                            <button class="mui-btn mui-btn--small mui-btn--danger mui--pull-right"
+                                    @click="${postWithFeedback('Reset PWM Configuration', 'An error occurred resetting the configuration', '/reset?config', null)}"
+                            >
+                                Reset to defaults
+                            </button>
+                        ` : ''}
+                    </div>
                     <div class="mui-divider"></div>
                     <ul>
                         <li><b>Output:</b> Receiver output pin</li>

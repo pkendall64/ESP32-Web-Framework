@@ -28,7 +28,6 @@ export class ContinuousWave extends EwfElement {
                 measured value below. This will be used to calculate the accuracy of the crystal used in the device
                 and
                 how far it differs from the ideal frequency.
-                <form class="mui-form">
                     ${this.data?.radios === 2 ? html`
                         <div class="mui-radio">
                             <input id="radio1"
@@ -68,7 +67,6 @@ export class ContinuousWave extends EwfElement {
                     <button class="mui-btn mui-btn--primary" ?disabled=${this.started} @click="${this._startCW}">
                         Start Continuous Wave
                     </button>
-                </form>
                 <br>
                 <div class="mui-textfield">
                     <input id="measured" type="number" required
@@ -167,15 +165,10 @@ export class ContinuousWave extends EwfElement {
         this.started = true
 
         const formdata = new FormData()
-        formdata.append('radio', this.selectedRadio === '2' ? 2 : 1)
+        formdata.append('radio', this.selectedRadio)
 
         // FEATURE:HAS_LR1121
-        let subGHz = 0
-        if (elrsState.settings.has_high_band && elrsState.settings.has_low_band) {
-            subGHz = this.setSubGHz ? 1 : 0
-        } else if (elrsState.settings.has_low_band) {
-            subGHz = 1
-        }
+        const subGHz = elrsState.settings.has_low_band && (!elrsState.settings.has_high_band || this.setSubGHz) ? '1' : '0';
         formdata.append('subGHz', subGHz)
         // /FEATURE:HAS_LR1121
 

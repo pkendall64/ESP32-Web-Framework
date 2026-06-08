@@ -30,52 +30,50 @@ class BindingPanel extends EwfElement {
         return html`
             <div class="mui-panel mui--text-title">Binding</div>
             <div class="mui-panel">
-                <form class="mui-form">
-                    <!-- FEATURE:NOT IS_TX -->
-                    <div class="mui-select">
-                        <select @change="${(e) => {this.bindType = parseInt(e.target.value)}}" .value="${this.bindType}" >
-                            <option value="0">Persistent (Default) - Bind information is stored across reboots
-                            </option>
-                            <option value="1">Volatile - Never store bind information across reboots</option>
-                            <option value="2">Returnable - Unbinding a receiver reverts to flashed binding phrase
-                            </option>
-                            <option value="3">Administered - Binding information can only be edited through web UI
-                            </option>
-                        </select>
-                        <label>Binding storage</label>
-                    </div>
-                    <!-- /FEATURE:NOT IS_TX -->
-                    ${this.bindType !== 1 ? html`
-                        <div>
-                            Enter a new binding phrase to replace the current binding information.
-                            This will persist across reboots, but <b>will be reset</b> if the firmware is flashed with a
-                            binding phrase.
-                            Note: The Binding phrase is not remembered; it is a temporary field used to generate the
-                            binding UID.
-                            You may also enter a binding UID directly (as six comma-separated numbers), which will be
-                            copied to the UID field and used as-is.
-                            <br/><br/>
-                            <div class="mui-textfield">
-                                <input type="text" id="phrase" placeholder="Binding Phrase"
-                                       @input="${this._updateBindingPhrase}"/>
-                                <label for="phrase">Binding Phrase</label>
-                            </div>
-                        </div>
+                <!-- FEATURE:NOT IS_TX -->
+                <div class="mui-select">
+                    <select @change="${(e) => {this.bindType = parseInt(e.target.value)}}" .value="${this.bindType}" >
+                        <option value="0">Persistent (Default) - Bind information is stored across reboots
+                        </option>
+                        <option value="1">Volatile - Never store bind information across reboots</option>
+                        <option value="2">Returnable - Unbinding a receiver reverts to flashed binding phrase
+                        </option>
+                        <option value="3">Administered - Binding information can only be edited through web UI
+                        </option>
+                    </select>
+                    <label>Binding storage</label>
+                </div>
+                <!-- /FEATURE:NOT IS_TX -->
+                ${this.bindType !== 1 ? html`
+                    <div>
+                        Enter a new binding phrase to replace the current binding information.
+                        This will persist across reboots, but <b>will be reset</b> if the firmware is flashed with a
+                        binding phrase.
+                        Note: The Binding phrase is not remembered; it is a temporary field used to generate the
+                        binding UID.
+                        You may also enter a binding UID directly (as six comma-separated numbers), which will be
+                        copied to the UID field and used as-is.
+                        <br/><br/>
                         <div class="mui-textfield">
-                            ${this.bindType !== 1 ? html`
-                                <span class="badge" id="uid-type"
-                                      style="background-color: ${this.uidData.bg}; color: ${this.uidData.fg}">${this.uidData.uidtype}</span>
-                            ` : ''}
-                            <input size='40' type='text' class='array' readonly
-                                   value="${this.uid}"/>
-                            <label>Binding UID</label>
+                            <input type="text" id="phrase" placeholder="Binding Phrase"
+                                   @input="${this._updateBindingPhrase}"/>
+                            <label for="phrase">Binding Phrase</label>
                         </div>
-                    ` : ''}
-                    <button class="mui-btn mui-btn--primary"
-                            ?disabled=${!this.checkChanged()}
-                            @click="${this._submitOptions}">Save
-                    </button>
-                </form>
+                    </div>
+                    <div class="mui-textfield">
+                        ${this.bindType !== 1 ? html`
+                            <span class="badge" id="uid-type"
+                                  style="background-color: ${this.uidData.bg}; color: ${this.uidData.fg}">${this.uidData.uidtype}</span>
+                        ` : ''}
+                        <input size='40' type='text' class='array' readonly
+                               value="${this.uid}"/>
+                        <label>Binding UID</label>
+                    </div>
+                ` : ''}
+                <button class="mui-btn mui-btn--primary"
+                        ?disabled=${!this.checkChanged()}
+                        @click="${this._submitOptions}">Save
+                </button>
             </div>
         `
     }
